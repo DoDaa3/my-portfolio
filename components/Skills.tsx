@@ -48,13 +48,15 @@ function Skills() {
                   onPointerEnter={() => title && setHovered(title)}
                   onPointerLeave={() => setHovered(null)}
                   className={`relative rounded-lg border px-3 py-1.5 transition-colors ${
-                    selected ? 'border-transparent text-canvas' : 'border-line text-muted hover:text-fg'
+                    selected
+                      ? 'border-transparent text-white'
+                      : 'border-line text-muted hover:border-primary-500/40 hover:text-primary-600 dark:hover:text-primary-400'
                   }`}
                 >
                   {selected && (
                     <motion.span
                       layoutId="skills-tab"
-                      className="absolute inset-0 rounded-lg bg-fg"
+                      className="absolute inset-0 rounded-lg bg-primary-600 shadow-md shadow-primary-600/25"
                       transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                     />
                   )}
@@ -77,29 +79,37 @@ function Skills() {
                   className={`h-full transition-opacity duration-300 ${dimmed ? 'opacity-40' : 'opacity-100'}`}
                 >
                   <SpotlightCard className="h-full" innerClassName="p-6">
+                    {/* Blue hairline along the top edge */}
+                    <span
+                      aria-hidden
+                      className={`pointer-events-none absolute -left-6 -right-6 -top-6 h-px bg-gradient-to-r from-transparent to-transparent transition-opacity duration-300 ${
+                        active === category.title ? 'via-primary-500 opacity-100' : 'via-primary-500/60 opacity-70'
+                      }`}
+                    />
                     <div className="mb-5 flex items-center gap-3">
                       <span
                         className={`grid h-9 w-9 place-items-center rounded-lg border transition-colors duration-300 ${
                           active === category.title
-                            ? 'border-primary-500/40 bg-primary-500/10 text-primary-500'
-                            : 'border-line bg-surface-2 text-muted'
+                            ? 'border-primary-500 bg-primary-600 text-white shadow-md shadow-primary-600/30'
+                            : 'border-primary-500/20 bg-primary-500/10 text-primary-600 dark:text-primary-400'
                         }`}
                       >
                         <Icon className="h-4 w-4" aria-hidden />
                       </span>
                       <h3 className="font-semibold text-fg">{category.title}</h3>
-                      <span className="ml-auto font-mono text-[11px] text-gray-500">{category.skills.length.toString().padStart(2, '0')}</span>
+                      <span className="ml-auto rounded-md bg-primary-500/10 px-1.5 py-0.5 font-mono text-[11px] text-primary-600 dark:text-primary-400">{category.skills.length.toString().padStart(2, '0')}</span>
                     </div>
                     <ul className="flex flex-wrap gap-2">
                       {category.skills.map((skill) => (
                         <li
                           key={skill.name}
-                          className={`rounded-lg border px-3 py-1.5 text-sm transition-colors duration-300 ${
+                          className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-colors duration-300 ${
                             active === category.title
-                              ? 'border-primary-500/30 bg-primary-500/[0.08] text-fg'
-                              : 'border-line bg-surface-2/60 text-muted hover:border-line-strong hover:text-fg'
+                              ? 'border-primary-500/40 bg-primary-500/10 text-primary-700 dark:text-primary-200'
+                              : 'border-line bg-surface-2/60 text-fg/80 hover:border-primary-500/40 hover:text-primary-600 dark:hover:text-primary-300'
                           }`}
                         >
+                          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500/70" />
                           {skill.name}
                         </li>
                       ))}
