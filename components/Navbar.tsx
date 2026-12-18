@@ -127,6 +127,24 @@ function Navbar() {
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
+      if (e.key !== 'Tab') return;
+      // Keep Tab inside the menu and the nav bar above it (logo, theme, close)
+      const nodes = [
+        ...document.querySelectorAll<HTMLElement>('nav a, nav button, #mobile-menu a, #mobile-menu button'),
+      ].filter((el) => el.offsetParent !== null);
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (!nodes.includes(document.activeElement as HTMLElement)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     if (isOpen) window.addEventListener('keydown', onKey);
     return () => {
