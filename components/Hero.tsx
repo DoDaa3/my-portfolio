@@ -1,45 +1,22 @@
 'use client';
 
-import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
-import { motion, useSpring, type MotionValue } from 'motion/react';
+import type { ReactNode } from 'react';
 import { ArrowRight, Command, Download, Sparkles } from 'lucide-react';
 import MaskedReveal from '@/components/ui/MaskedReveal';
 import Magnetic from '@/components/ui/Magnetic';
-import { useFinePointer } from '@/hooks/useFinePointer';
+import CodeField from '@/components/ui/CodeField';
 import { openChat, openCommandMenu } from '@/lib/events';
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView();
 
-/**
- * Dot grid that lights up around the cursor. A canvas-colored sheet with transparent
- * holes sits over a moving glow, so only the dots near the glow brighten. The glow
- * moves with transforms only, so it stays on the GPU.
- */
-function SpotlightGrid({ x, y }: { x: MotionValue<number>; y: MotionValue<number> }) {
+/** Code-character backdrop with soft edges and a blue wash behind the content */
+function Backdrop() {
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:radial-gradient(ellipse_80%_70%_at_50%_40%,black_30%,transparent_80%)]"
-    >
-      {/* Faint base so every dot is slightly visible */}
-      <div className="absolute inset-0 bg-gray-950/[0.12] dark:bg-white/[0.12]" />
-      <motion.div
-        className="absolute left-0 top-0 -ml-[300px] -mt-[300px] h-[600px] w-[600px] rounded-full"
-        style={{
-          x,
-          y,
-          background: 'radial-gradient(closest-side, rgba(16,185,129,0.95), rgba(34,211,238,0.45) 55%, transparent)',
-        }}
-      />
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage: 'radial-gradient(circle at center, transparent 1.15px, rgb(var(--canvas)) 1.65px)',
-          backgroundSize: '22px 22px',
-        }}
-      />
-      {/* Soft ambient wash behind the content */}
-      <div className="absolute left-1/2 top-0 h-[420px] w-[900px] -translate-x-1/2 rounded-full bg-primary-500/10 blur-3xl dark:bg-primary-500/[0.07]" />
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_90%_80%_at_50%_45%,black_35%,transparent_85%)]">
+        <CodeField />
+      </div>
+      <div className="absolute left-1/2 top-0 h-[420px] w-[900px] -translate-x-1/2 rounded-full bg-primary-500/10 blur-3xl dark:bg-primary-500/[0.08]" />
     </div>
   );
 }
@@ -157,42 +134,12 @@ function Line({ n, children }: { n: number; children: ReactNode }) {
 }
 
 function Hero() {
-  const fine = useFinePointer();
-  const sectionRef = useRef<HTMLElement>(null);
-  const spring = { stiffness: 120, damping: 24, mass: 0.6 };
-  const x = useSpring(0, spring);
-  const y = useSpring(0, spring);
-
-  // Rest the glow behind the status card until the cursor moves
-  useEffect(() => {
-    const place = () => {
-      const el = sectionRef.current;
-      if (!el) return;
-      const wide = window.innerWidth >= 1024;
-      // On phones the glow sits low, behind the status card, so the text stays clean
-      x.jump(el.clientWidth * (wide ? 0.72 : 0.75));
-      y.jump(el.clientHeight * (wide ? 0.48 : 0.82));
-    };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [x, y]);
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    const rect = sectionRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    x.set(e.clientX - rect.left);
-    y.set(e.clientY - rect.top);
-  };
-
   return (
     <section
       id="hero"
-      ref={sectionRef}
-      onPointerMove={fine ? onMove : undefined}
       className="relative flex min-h-[100svh] items-center overflow-hidden px-4 pb-16 pt-28 sm:px-6 lg:px-8"
     >
-      <SpotlightGrid x={x} y={y} />
+      <Backdrop />
 
       <div className="container-max relative z-10 grid w-full items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <div>

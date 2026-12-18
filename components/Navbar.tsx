@@ -84,11 +84,11 @@ function Navbar() {
           }`}
         >
           {/* Logo */}
-          <Link href="/" className="z-50 flex items-center gap-2 whitespace-nowrap font-mono text-sm font-medium text-fg">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-fg text-[11px] font-semibold text-canvas">OA</span>
-            <span className="hidden sm:inline">
-              omar<span className="text-primary-500">.</span>amine
-            </span>
+          <Link
+            href="/"
+            className="z-50 whitespace-nowrap text-xl font-bold text-primary-600 transition-colors hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
+          >
+            &lt;Omar /&gt;
           </Link>
 
           {/* Desktop nav */}

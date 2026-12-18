@@ -21,7 +21,7 @@ function TimelineItem({ experience, index }: { experience: ExperienceItem; index
           )}
           <span
             className={`relative h-[11px] w-[11px] rounded-full border-2 transition-colors duration-500 ${
-              reached ? 'border-primary-500 bg-primary-500 shadow-[0_0_12px_rgba(16,185,129,0.7)]' : 'border-line-strong bg-canvas'
+              reached ? 'border-primary-500 bg-primary-500 shadow-[0_0_12px_rgba(59,130,246,0.7)]' : 'border-line-strong bg-canvas'
             }`}
           />
         </span>
