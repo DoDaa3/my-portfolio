@@ -1,131 +1,124 @@
 'use client';
 
-import { useScrollAnimation } from '@/hooks/useScrollAnimation';
+import { useRef } from 'react';
+import { motion, useInView, useScroll, useSpring } from 'motion/react';
+import SectionHeading from '@/components/ui/SectionHeading';
+import SpotlightCard from '@/components/ui/SpotlightCard';
 import { experiences, type ExperienceItem } from '@/lib/profile';
 
-function ExperienceCard({ experience, index, isLast }: { experience: ExperienceItem; index: number; isLast: boolean }) {
-  const [ref, isVisible] = useScrollAnimation(0.1);
+function TimelineItem({ experience, index }: { experience: ExperienceItem; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // A node lights up once the progress line reaches it (about 55% down the viewport)
+  const reached = useInView(ref, { margin: '0px 0px -45% 0px', once: true });
 
   return (
-    <div
-      ref={ref}
-      className={`relative pl-10 ${!isLast ? 'pb-6' : ''} scroll-hidden ${isVisible ? 'scroll-visible' : ''}`}
-      style={{ transitionDelay: `${index * 150}ms` }}
-    >
-      {/* Timeline line segment */}
-      {!isLast && (
-        <div className="absolute left-[5px] top-[18px] bottom-0 w-[2px] bg-gradient-to-b from-primary-300 to-primary-200 dark:from-primary-600 dark:to-primary-800" />
-      )}
-
-      {/* Timeline dot */}
-      <div className="absolute left-0 top-[10px] z-10">
-        {experience.current ? (
-          <div className="relative flex items-center justify-center w-3 h-3">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-primary-400 dark:bg-primary-500 opacity-75 animate-ping" />
-            <span className="relative inline-flex w-3 h-3 rounded-full bg-primary-500 dark:bg-primary-400 ring-[3px] ring-primary-100 dark:ring-primary-900/50" />
-          </div>
-        ) : (
-          <div className="w-3 h-3 rounded-full bg-primary-400 dark:bg-primary-500 ring-[3px] ring-gray-50 dark:ring-gray-900" />
-        )}
+    <div ref={ref} className="relative pl-10 sm:pl-14">
+      {/* Node */}
+      <div className="absolute left-[11px] top-7 sm:left-[19px]" aria-hidden>
+        <span className="relative flex h-[11px] w-[11px] items-center justify-center">
+          {experience.current && (
+            <span className="absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-60 motion-safe:animate-ping" />
+          )}
+          <span
+            className={`relative h-[11px] w-[11px] rounded-full border-2 transition-colors duration-500 ${
+              reached ? 'border-primary-500 bg-primary-500 shadow-[0_0_12px_rgba(16,185,129,0.7)]' : 'border-line-strong bg-canvas'
+            }`}
+          />
+        </span>
       </div>
 
-      {/* Card */}
-      <div className="relative bg-white dark:bg-gray-800/50 rounded-xl p-6 border border-gray-100 dark:border-gray-800 hover:shadow-lg hover:border-primary-200 dark:hover:border-primary-900/50 transition-all duration-300">
-        {/* Current badge */}
-        {experience.current && (
-          <div className="absolute top-0 left-6 -translate-y-1/2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-primary-500 text-white shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              Current
-            </span>
-          </div>
-        )}
-
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                {experience.role}
-              </h3>
-              {experience.type && (
-                <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full ${
-                  experience.type === 'Full-time'
-                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                    : 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
-                }`}>
-                  {experience.type}
-                </span>
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '0px 0px -12% 0px' }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <SpotlightCard innerClassName="p-6 sm:p-7">
+          {/* Header */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="mb-2 font-mono text-[11px] text-gray-500">
+                {String(index + 1).padStart(2, '0')} · {experience.period}
+              </p>
+              <h3 className="text-lg font-semibold tracking-tight text-fg sm:text-xl">{experience.role}</h3>
+              <p className="mt-0.5 font-medium text-primary-600 dark:text-primary-400">{experience.company}</p>
+              {experience.promotedFrom && (
+                <p className="mt-1 text-sm text-muted">
+                  Promoted from {experience.promotedFrom.role} ({experience.promotedFrom.period})
+                </p>
               )}
             </div>
-            <p className="text-primary-600 dark:text-primary-400 font-semibold">
-              {experience.company}
-            </p>
-            {experience.promotedFrom && (
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Promoted from {experience.promotedFrom.role} ({experience.promotedFrom.period})
-              </p>
-            )}
+            <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+              {experience.current && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-500/30 bg-primary-500/10 px-2.5 py-0.5 font-mono text-[11px] text-primary-600 dark:text-primary-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary-500 motion-safe:animate-pulse" />
+                  Current
+                </span>
+              )}
+              {experience.type && <span className="pill">{experience.type}</span>}
+              {experience.location && <span className="font-mono text-[11px] text-gray-500">{experience.location}</span>}
+            </div>
           </div>
-          <div className="text-sm text-gray-500 dark:text-gray-400 sm:text-right shrink-0">
-            <p className="font-medium">{experience.period}</p>
-            {experience.location && <p>{experience.location}</p>}
-          </div>
-        </div>
 
-        {experience.description && (
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
-            {experience.description}
-          </p>
-        )}
+          {experience.description && <p className="mt-4 leading-relaxed text-muted">{experience.description}</p>}
 
-        {experience.projects && (
-          <div className="space-y-3 mb-4">
-            {experience.projects.map((project) => (
-              <div key={project.name} className="pl-4 border-l-2 border-primary-200 dark:border-primary-800">
-                <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
-                  {project.name}
-                </h4>
-                <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                  {project.description}
-                </p>
-              </div>
+          {experience.projects && (
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {experience.projects.map((project) => (
+                <div key={project.name} className="rounded-xl border border-line bg-surface-2/60 p-4">
+                  <h4 className="flex items-center gap-2 font-semibold text-fg">
+                    <span className="font-mono text-xs text-syntax">▸</span>
+                    {project.name}
+                  </h4>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{project.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-wrap gap-1.5">
+            {experience.skills.map((skill) => (
+              <span key={skill} className="pill">
+                {skill}
+              </span>
             ))}
           </div>
-        )}
-
-        <div className="flex flex-wrap gap-1.5">
-          {experience.skills.map((skill) => (
-            <span
-              key={skill}
-              className="px-2.5 py-1 text-xs font-medium rounded-md bg-gray-50 text-gray-600 dark:bg-gray-700/50 dark:text-gray-300 border border-gray-100 dark:border-gray-700"
-            >
-              {skill}
-            </span>
-          ))}
-        </div>
-      </div>
+        </SpotlightCard>
+      </motion.div>
     </div>
   );
 }
 
 function Experience() {
-  const [titleRef, titleVisible] = useScrollAnimation<HTMLHeadingElement>();
+  const listRef = useRef<HTMLDivElement>(null);
+  // Progress of the timeline through the viewport, from the first node to the last card
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 55%', 'end 55%'] });
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
 
   return (
-    <section id="experience" className="section-padding bg-gray-50 dark:bg-gray-900">
+    <section id="experience" className="section-padding">
       <div className="container-max">
-        <h2
-          ref={titleRef}
-          className={`section-title scroll-hidden ${titleVisible ? 'scroll-visible' : ''}`}
-        >
-          Work{' '}
-          <span className="text-primary-600 dark:text-primary-400">Experience</span>
-        </h2>
+        <SectionHeading
+          index="02"
+          label="experience"
+          title={
+            <>
+              Work <span className="text-muted">Experience</span>
+            </>
+          }
+        />
 
-        <div className="max-w-3xl mx-auto">
+        <div ref={listRef} className="relative mx-auto max-w-4xl space-y-6">
+          {/* Track and its illuminated fill (scaled, never resized, so it stays on the GPU) */}
+          <div className="absolute bottom-4 left-4 top-8 w-px bg-line sm:left-6" aria-hidden />
+          <motion.div
+            className="absolute bottom-4 left-4 top-8 w-px origin-top bg-gradient-to-b from-primary-400 via-primary-500 to-syntax sm:left-6"
+            style={{ scaleY: progress }}
+            aria-hidden
+          />
+
           {experiences.map((exp, i) => (
-            <ExperienceCard key={exp.company} experience={exp} index={i} isLast={i === experiences.length - 1} />
+            <TimelineItem key={exp.company} experience={exp} index={i} />
           ))}
         </div>
       </div>

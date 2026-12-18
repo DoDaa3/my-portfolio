@@ -2,8 +2,11 @@
 
 import { useState, useEffect, type MouseEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { motion } from 'motion/react';
+import { Search } from 'lucide-react';
 import DarkModeToggle from './DarkModeToggle';
+import { openCommandMenu } from '@/lib/events';
 
 const navLinks = [
   { label: 'Home', href: '#hero' },
@@ -17,8 +20,31 @@ const navLinks = [
 
 function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+
+  // Highlight the link of the section in the middle of the screen
+  useEffect(() => {
+    if (pathname !== '/') {
+      setActiveSection(null);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(`#${entry.target.id}`);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    navLinks.forEach((link) => {
+      const el = document.querySelector(link.href);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -51,74 +77,90 @@ function Navbar() {
 
   return (
     <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-white/90 dark:bg-gray-950/90 backdrop-blur-md shadow-md'
-            : 'bg-transparent'
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link
-              href="/"
-              className="text-xl font-bold whitespace-nowrap text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors z-50"
-            >
-              &lt;Omar /&gt;
-            </Link>
+      <nav className="fixed left-0 right-0 top-0 z-50 px-3 pt-3 sm:px-4">
+        <div
+          className={`mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl px-3 transition-all duration-300 sm:px-4 ${
+            scrolled ? 'glass shadow-lg shadow-black/5 dark:shadow-black/30' : 'border border-transparent'
+          }`}
+        >
+          {/* Logo */}
+          <Link href="/" className="z-50 flex items-center gap-2 whitespace-nowrap font-mono text-sm font-medium text-fg">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-fg text-[11px] font-semibold text-canvas">OA</span>
+            <span className="hidden sm:inline">
+              omar<span className="text-primary-500">.</span>amine
+            </span>
+          </Link>
 
-            {/* Desktop nav */}
-            <div className="hidden lg:flex items-center gap-8">
-              {navLinks.map((link) => (
+          {/* Desktop nav */}
+          <div className="hidden items-center gap-1 lg:flex">
+            {navLinks.slice(1).map((link) => {
+              const active = activeSection === link.href;
+              return (
                 <a
                   key={link.label}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                  aria-current={active ? 'true' : undefined}
+                  className={`relative rounded-lg px-3 py-1.5 text-sm transition-colors ${active ? 'text-fg' : 'text-muted hover:text-fg'}`}
                 >
-                  {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active"
+                      className="absolute inset-0 rounded-lg bg-surface-2 ring-1 ring-line"
+                      transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                    />
+                  )}
+                  <span className="relative">{link.label}</span>
                 </a>
-              ))}
-              <a
-                href="/Omar-Amine-CV.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-1.5 text-sm font-medium rounded-lg border border-primary-600 dark:border-primary-400 text-primary-600 dark:text-primary-400 hover:bg-primary-600 hover:text-white dark:hover:bg-primary-400 dark:hover:text-gray-900 transition-colors"
-              >
-                Resume
-              </a>
-              <DarkModeToggle />
-            </div>
+              );
+            })}
+          </div>
+
+          <div className="z-50 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openCommandMenu}
+              className="hidden h-9 items-center gap-2 rounded-lg border border-line px-2.5 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:flex"
+              aria-label="Open command menu"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden />
+              <span className="hidden md:inline">Search</span>
+              <span className="flex items-center gap-0.5">
+                <span className="kbd">⌘</span>
+                <span className="kbd">K</span>
+              </span>
+            </button>
+            <a
+              href="/Omar-Amine-CV.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden h-9 items-center rounded-lg bg-fg px-3.5 text-sm font-medium text-canvas transition-colors hover:bg-fg/90 lg:inline-flex"
+            >
+              Resume
+            </a>
+            <DarkModeToggle />
 
             {/* Mobile menu button */}
-            <div className="lg:hidden flex items-center gap-3 z-50">
-              <DarkModeToggle />
-              <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="relative w-10 h-10 flex items-center justify-center rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                aria-label="Toggle menu"
-              >
-                {/* Animated hamburger lines */}
-                <div className="w-5 h-4 flex flex-col justify-between">
-                  <span
-                    className={`block h-0.5 w-full bg-current rounded-full transition-all duration-300 origin-center ${
-                      isOpen ? 'translate-y-[7px] rotate-45' : ''
-                    }`}
-                  />
-                  <span
-                    className={`block h-0.5 w-full bg-current rounded-full transition-all duration-300 ${
-                      isOpen ? 'opacity-0 scale-x-0' : ''
-                    }`}
-                  />
-                  <span
-                    className={`block h-0.5 w-full bg-current rounded-full transition-all duration-300 origin-center ${
-                      isOpen ? '-translate-y-[7px] -rotate-45' : ''
-                    }`}
-                  />
-                </div>
-              </button>
-            </div>
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="relative grid h-9 w-9 place-items-center rounded-lg border border-line text-fg transition-colors hover:bg-surface-2 lg:hidden"
+              aria-label="Toggle menu"
+              aria-expanded={isOpen}
+            >
+              <div className="flex h-3.5 w-4 flex-col justify-between">
+                <span
+                  className={`block h-px w-full origin-center rounded-full bg-current transition-all duration-300 ${
+                    isOpen ? 'translate-y-[6.5px] rotate-45' : ''
+                  }`}
+                />
+                <span className={`block h-px w-full rounded-full bg-current transition-all duration-300 ${isOpen ? 'scale-x-0 opacity-0' : ''}`} />
+                <span
+                  className={`block h-px w-full origin-center rounded-full bg-current transition-all duration-300 ${
+                    isOpen ? '-translate-y-[6.5px] -rotate-45' : ''
+                  }`}
+                />
+              </div>
+            </button>
           </div>
         </div>
       </nav>
@@ -134,7 +176,7 @@ function Navbar() {
       >
         {/* Backdrop */}
         <div
-          className={`absolute inset-0 bg-white/95 dark:bg-gray-950/95 backdrop-blur-lg transition-opacity duration-300 ${
+          className={`absolute inset-0 bg-canvas/95 backdrop-blur-lg transition-opacity duration-300 ${
             isOpen ? 'opacity-100' : 'opacity-0'
           }`}
           onClick={() => setIsOpen(false)}
@@ -147,7 +189,7 @@ function Navbar() {
               key={link.label}
               href={link.href}
               onClick={(e) => handleNavClick(e, link.href)}
-              className="text-2xl font-semibold text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-300 py-3 px-8"
+              className="px-8 py-3 text-2xl font-semibold tracking-tight text-fg transition-colors hover:text-primary-500"
               style={{
                 opacity: isOpen ? 1 : 0,
                 transform: isOpen ? 'translateY(0)' : 'translateY(20px)',
@@ -162,7 +204,7 @@ function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setIsOpen(false)}
-            className="mt-4 px-8 py-3 text-lg font-semibold rounded-lg border-2 border-primary-600 dark:border-primary-400 text-primary-600 dark:text-primary-400"
+            className="btn-primary mt-4 px-8 py-3 text-base"
             style={{
               opacity: isOpen ? 1 : 0,
               transform: isOpen ? 'translateY(0)' : 'translateY(20px)',

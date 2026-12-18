@@ -1,19 +1,15 @@
-// Local-time window for automatic dark mode: 7pm to 7am
-export const NIGHT_START_HOUR = 19;
-export const DAY_START_HOUR = 7;
-export const OVERRIDE_KEY = 'themeOverride';
+// Dark is the default look. A visitor's toggle choice is remembered in localStorage.
+export const THEME_KEY = 'theme';
+// Old keys from the time-of-day theme, cleaned up on load
+export const LEGACY_THEME_KEYS = ['themeOverride', 'darkMode'];
 
-// Runs in <head> before first paint so night-time visitors never see a light flash.
-// Mirrors resolveDarkMode() in components/ThemeProvider.tsx.
+// Runs in <head> before first paint so there is never a flash of the wrong theme.
+// Mirrors readStoredTheme() in components/ThemeProvider.tsx.
 export const themeInitScript = `(function () {
   try {
-    var dark = null;
-    var saved = JSON.parse(localStorage.getItem('${OVERRIDE_KEY}') || 'null');
-    if (saved && saved.expires > Date.now()) dark = saved.darkMode;
-    if (dark === null) {
-      var h = new Date().getHours();
-      dark = h >= ${NIGHT_START_HOUR} || h < ${DAY_START_HOUR};
-    }
-    if (dark) document.documentElement.classList.add('dark');
-  } catch (e) {}
+    var saved = localStorage.getItem('${THEME_KEY}');
+    if (saved !== 'light') document.documentElement.classList.add('dark');
+  } catch (e) {
+    document.documentElement.classList.add('dark');
+  }
 })();`;

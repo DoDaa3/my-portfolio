@@ -1,13 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Analytics } from '@vercel/analytics/next';
+import { Geist, Geist_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ChatWidget from '@/components/ChatWidget';
+import CommandMenu from '@/components/ui/CommandMenu';
 import { themeInitScript } from '@/lib/theme';
 import { OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
+
+const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 
 const TITLE = 'Omar Amine | Frontend Engineer';
 const DESCRIPTION =
@@ -45,13 +50,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1e3a8a',
+  themeColor: '#09090b',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // The theme script adds the `dark` class before React hydrates
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
@@ -64,6 +69,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Footer />
           </div>
           <ChatWidget />
+          <CommandMenu />
         </ThemeProvider>
         <Analytics />
       </body>

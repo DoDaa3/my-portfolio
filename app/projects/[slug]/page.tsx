@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 function Figure({ image, priority = false }: { image: CaseStudyImage; priority?: boolean }) {
   return (
     <figure className={image.portrait ? 'max-w-sm mx-auto' : image.narrow ? 'max-w-xl mx-auto' : undefined}>
-      <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 shadow-lg">
+      <div className="overflow-hidden rounded-xl border border-line shadow-lg">
         <Image
           src={image.src}
           alt={image.alt}
@@ -63,7 +63,7 @@ function Figure({ image, priority = false }: { image: CaseStudyImage; priority?:
 
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <h2 className="text-2xl sm:text-3xl font-bold mb-6 text-gray-900 dark:text-white">{children}</h2>
+    <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-6 text-gray-900 dark:text-white">{children}</h2>
   );
 }
 
@@ -89,7 +89,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
           <p className="text-primary-600 dark:text-primary-400 font-medium tracking-wider uppercase text-sm mb-3">
             Case study
           </p>
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4 text-gray-900 dark:text-white">{study.title}</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight mb-4 text-gray-900 dark:text-white">{study.title}</h1>
           <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 leading-relaxed max-w-3xl">
             {study.tagline}
           </p>
@@ -105,7 +105,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
               .map(([label, value]) => (
               <div
                 key={label}
-                className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800"
+                className="p-4 rounded-lg bg-surface border border-line"
               >
                 <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   {label}
@@ -121,7 +121,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                 href={study.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors"
+                className="btn-primary"
               >
                 Live demo &#8599;
               </a>
@@ -131,7 +131,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                 href={study.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-2.5 border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-primary-600 hover:text-primary-600 dark:hover:border-primary-400 dark:hover:text-primary-400 rounded-lg font-medium transition-colors"
+                className="btn-ghost"
               >
                 Source on GitHub
               </a>
@@ -170,7 +170,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
               {study.features.map((feature) => (
                 <li
                   key={feature}
-                  className="flex gap-3 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 text-gray-700 dark:text-gray-300"
+                  className="flex gap-3 p-4 rounded-lg bg-surface border border-line text-gray-700 dark:text-gray-300"
                 >
                   <svg className="w-5 h-5 shrink-0 mt-0.5 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -186,7 +186,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
             <section>
               <SectionHeading>See it in action</SectionHeading>
               <figure>
-                <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 shadow-lg aspect-video bg-black">
+                <div className="overflow-hidden rounded-xl border border-line shadow-lg aspect-video bg-black">
                   {study.video.youtubeId ? (
                     <YouTubeSegment
                       youtubeId={study.video.youtubeId}
@@ -232,7 +232,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
             <ol className="space-y-6">
               {study.decisions.map((decision, i) => (
                 <li key={decision.title} className="flex gap-5">
-                  <span className="flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-primary-600 text-white font-bold">
+                  <span className="flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-primary-600 text-white font-semibold tracking-tight">
                     {i + 1}
                   </span>
                   <div>
@@ -249,7 +249,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
             <p className="text-primary-700 dark:text-primary-300 font-semibold uppercase tracking-wider text-sm mb-2">
               The hardest part
             </p>
-            <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">{study.challenge.title}</h2>
+            <h2 className="text-2xl font-semibold tracking-tight mb-4 text-gray-900 dark:text-white">{study.challenge.title}</h2>
             <div className="space-y-4 text-gray-700 dark:text-gray-300 leading-relaxed">
               {study.challenge.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
@@ -273,7 +273,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
             <ul className="space-y-3">
               {study.next.map((item) => (
                 <li key={item} className="flex gap-3 text-gray-700 dark:text-gray-300">
-                  <span className="text-primary-500 font-bold" aria-hidden>&rarr;</span>
+                  <span className="text-primary-500 font-semibold tracking-tight" aria-hidden>&rarr;</span>
                   {item}
                 </li>
               ))}
@@ -285,7 +285,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
         {nextStudy !== study && (
           <Link
             href={`/projects/${nextStudy.slug}`}
-            className="group mt-20 flex items-center justify-between gap-4 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-primary-300 dark:hover:border-primary-800 hover:shadow-lg transition-all"
+            className="group mt-20 flex items-center justify-between gap-4 p-6 rounded-2xl border border-line hover:border-primary-300 dark:hover:border-primary-800 hover:shadow-lg transition-all"
           >
             <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">Next case study</p>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { OPEN_CHAT_EVENT } from '@/lib/events';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -147,6 +148,13 @@ export default function ChatWidget() {
     launcherRef.current?.focus();
   }, []);
 
+  // The hero card and the command menu open the chat through a window event
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_CHAT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
+  }, []);
+
   // Focus the input when opening; Esc closes
   useEffect(() => {
     if (!open) return;
@@ -259,12 +267,12 @@ export default function ChatWidget() {
         aria-label="Ask my AI about Omar"
         aria-expanded={open}
         aria-controls="ask-ai-panel"
-        className={`fixed z-40 bottom-5 right-5 sm:bottom-6 sm:right-6 group flex items-center gap-2 h-14 pl-4 pr-5 rounded-full bg-gradient-to-r from-primary-600 to-primary-500 text-white font-semibold shadow-lg shadow-primary-600/30 hover:shadow-xl hover:shadow-primary-600/40 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-400/50 ${
+        className={`fixed z-40 bottom-5 right-5 sm:bottom-6 sm:right-6 group glass flex items-center gap-2 h-12 pl-4 pr-5 rounded-full text-fg font-medium shadow-xl shadow-black/10 dark:shadow-black/40 hover:border-primary-500/40 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-400/50 ${
           open ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'
         }`}
       >
         <span className="relative flex items-center justify-center">
-          <SparkleIcon className="w-5 h-5 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" />
+          <SparkleIcon className="w-5 h-5 text-primary-500 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" />
         </span>
         <span className="text-sm">Ask my AI</span>
       </button>
@@ -275,25 +283,25 @@ export default function ChatWidget() {
         role="dialog"
         aria-modal="false"
         aria-label="Ask my AI about Omar"
-        className={`fixed z-[70] inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[400px] sm:h-[600px] sm:max-h-[calc(100vh-3rem)] flex flex-col overflow-hidden bg-white dark:bg-gray-900 sm:rounded-2xl sm:border border-gray-200 dark:border-gray-800 shadow-2xl origin-bottom-right transition-all duration-300 ease-out ${
+        className={`fixed z-[70] inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[400px] sm:h-[600px] sm:max-h-[calc(100vh-3rem)] flex flex-col overflow-hidden bg-surface/95 backdrop-blur-md sm:rounded-2xl sm:border border-line shadow-2xl shadow-black/30 origin-bottom-right transition-all duration-300 ease-out ${
           open ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4 pointer-events-none invisible'
         }`}
       >
         {/* Header */}
-        <div className="relative flex items-center gap-3 px-4 py-3.5 bg-gradient-to-r from-primary-700 via-primary-600 to-primary-500 text-white">
+        <div className="relative flex items-center gap-3 px-4 py-3.5 border-b border-line bg-surface-2/60 text-fg">
           <div className="relative">
             <Avatar size={40} />
-            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-400 ring-2 ring-primary-600" aria-hidden />
+            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-400 ring-2 ring-surface" aria-hidden />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-semibold leading-tight">Ask about Omar</p>
-            <p className="text-xs text-primary-100/90 truncate">Answers from my portfolio</p>
+            <p className="font-mono text-[11px] text-muted truncate">Answers from my portfolio</p>
           </div>
           {messages.length > 0 && (
             <button
               type="button"
               onClick={reset}
-              className="p-2 rounded-lg hover:bg-white/15 transition-colors"
+              className="p-2 rounded-lg hover:bg-surface-2 text-muted hover:text-fg transition-colors"
               aria-label="Start a new conversation"
               title="New conversation"
             >
@@ -305,7 +313,7 @@ export default function ChatWidget() {
           <button
             type="button"
             onClick={close}
-            className="p-2 rounded-lg hover:bg-white/15 transition-colors"
+            className="p-2 rounded-lg hover:bg-surface-2 text-muted hover:text-fg transition-colors"
             aria-label="Close chat"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
@@ -315,11 +323,11 @@ export default function ChatWidget() {
         </div>
 
         {/* Messages */}
-        <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-gray-50/60 dark:bg-gray-950/40" aria-live="polite">
+        <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-canvas/40" aria-live="polite">
           {/* Welcome */}
           <div className="flex gap-2.5 items-end">
             <Avatar size={28} />
-            <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 shadow-sm">
+            <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-surface-2 border border-line px-4 py-3 text-sm text-gray-700 dark:text-gray-200 shadow-sm">
               Hi! 👋 I’m Omar’s AI assistant. Ask me anything about his experience, projects or skills.
             </div>
           </div>
@@ -353,7 +361,7 @@ export default function ChatWidget() {
                   className={`max-w-[85%] rounded-2xl rounded-bl-md px-4 py-3 text-sm leading-relaxed shadow-sm break-words ${
                     m.error
                       ? 'bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/40 text-red-700 dark:text-red-300'
-                      : 'bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 text-gray-700 dark:text-gray-200'
+                      : 'bg-surface-2 border border-line text-gray-700 dark:text-gray-200'
                   }`}
                 >
                   {m.content === '' && waitingForFirstToken && i === messages.length - 1 ? (
@@ -376,8 +384,8 @@ export default function ChatWidget() {
         </div>
 
         {/* Input */}
-        <form onSubmit={onSubmit} className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-3 pt-3 pb-2">
-          <div className="flex items-end gap-2 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 focus-within:border-primary-400 focus-within:ring-4 focus-within:ring-primary-500/10 transition-all pl-4 pr-1.5 py-1.5">
+        <form onSubmit={onSubmit} className="border-t border-line bg-surface/80 px-3 pt-3 pb-2">
+          <div className="flex items-end gap-2 rounded-2xl border border-line-strong bg-surface-2/60 focus-within:border-primary-400 focus-within:ring-4 focus-within:ring-primary-500/10 transition-all pl-4 pr-1.5 py-1.5">
             <label htmlFor="ask-ai-input" className="sr-only">Your question</label>
             <textarea
               id="ask-ai-input"

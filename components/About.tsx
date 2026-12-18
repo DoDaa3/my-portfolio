@@ -1,106 +1,116 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
-import { useScrollAnimation } from '@/hooks/useScrollAnimation';
+import { MapPin, Rocket, Sparkles } from 'lucide-react';
+import SectionHeading from '@/components/ui/SectionHeading';
+import SpotlightCard from '@/components/ui/SpotlightCard';
+import CountUp from '@/components/ui/CountUp';
+import Reveal from '@/components/ui/Reveal';
+
+const stats = [
+  { value: 3, suffix: '+', label: 'Years Experience' },
+  { value: 10, suffix: '+', label: 'Projects Completed' },
+  { value: 5, suffix: '+', label: 'Happy Clients' },
+  { value: 2, suffix: '+', label: 'Open Source' },
+];
 
 function About() {
-  const [zoomed, setZoomed] = useState(false);
-  const [titleRef, titleVisible] = useScrollAnimation<HTMLHeadingElement>();
-  const [imageRef, imageVisible] = useScrollAnimation(0.2);
-  const [bioRef, bioVisible] = useScrollAnimation(0.2);
-  const [statsRef, statsVisible] = useScrollAnimation(0.3);
-
   return (
-    <section id="about" className="section-padding bg-gray-50 dark:bg-gray-900">
+    <section id="about" className="section-padding">
       <div className="container-max">
-        <h2
-          ref={titleRef}
-          className={`section-title scroll-hidden ${titleVisible ? 'scroll-visible' : ''}`}
-        >
-          About{' '}
-          <span className="text-primary-600 dark:text-primary-400">Me</span>
-        </h2>
+        <SectionHeading
+          index="01"
+          label="about"
+          title={
+            <>
+              About <span className="text-muted">Me</span>
+            </>
+          }
+        />
 
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          {/* Profile image */}
-          <div
-            ref={imageRef}
-            className={`flex justify-center scroll-hidden-left ${imageVisible ? 'scroll-visible-x' : ''}`}
-          >
-            <div className="relative group">
-              {/* Decorative ring behind image */}
-              <div className="absolute -inset-4 bg-gradient-to-br from-primary-400 to-primary-700 rounded-2xl opacity-20 group-hover:opacity-30 blur-lg transition-opacity duration-500" />
-              <div
-                onClick={() => setZoomed(!zoomed)}
-                className={`relative w-64 h-64 sm:w-80 sm:h-96 rounded-2xl overflow-hidden shadow-xl cursor-pointer transition-all duration-500 ease-out ${
-                  zoomed
-                    ? 'scale-110 shadow-2xl shadow-primary-600/30'
-                    : 'scale-100 hover:scale-[1.03]'
-                }`}
-              >
-                <Image
-                  src="/images/profile.png"
-                  alt="Omar Amine"
-                  fill
-                  sizes="(min-width: 640px) 320px, 256px"
-                  className="object-cover object-[center_20%]"
-                />
-                {/* Gradient overlay on hover */}
-                <div className="absolute inset-0 bg-gradient-to-t from-primary-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
+          {/* Portrait */}
+          <Reveal className="col-span-2 sm:col-span-1 lg:col-span-2 lg:row-span-2">
+            <SpotlightCard className="h-full" innerClassName="min-h-[340px]">
+              <Image
+                src="/images/profile.png"
+                alt="Omar Amine"
+                fill
+                sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw"
+                className="object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4 pt-16">
+                <p className="flex items-center gap-1.5 font-mono text-[11px] text-white/80">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden />
+                  Casablanca, Morocco
+                </p>
               </div>
-            </div>
-          </div>
+            </SpotlightCard>
+          </Reveal>
 
           {/* Bio */}
-          <div
-            ref={bioRef}
-            className={`scroll-hidden-right ${bioVisible ? 'scroll-visible-x' : ''}`}
-          >
-            <h3 className="text-2xl font-semibold mb-4">
-              A frontend engineer based in Casablanca, Morocco
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">
-              I'm a frontend engineer with 3+ years of experience building
-              modern web applications. I specialize in React.js, Next.js, and
-              Tailwind CSS — turning Figma designs into responsive, accessible,
-              and performant interfaces.
-            </p>
-            <p className="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
-              I've worked on diverse projects — from healthcare platforms and
-              content creation tools to nonprofit websites and Slack bot dashboards.
-              Whether full-time or freelance, I focus on writing clean code and
-              delivering great user experiences.
-            </p>
+          <Reveal className="col-span-2 sm:col-span-1 lg:col-span-4" delay={0.05}>
+            <SpotlightCard className="h-full" innerClassName="p-6 sm:p-8">
+              <p className="eyebrow mb-4">// bio</p>
+              <h3 className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+                A frontend engineer based in Casablanca, Morocco
+              </h3>
+              <div className="mt-4 grid gap-4 text-muted leading-relaxed lg:grid-cols-2">
+                <p>
+                  I&apos;m a frontend engineer with 3+ years of experience building modern web applications. I specialize in
+                  React.js, Next.js, and Tailwind CSS — turning Figma designs into responsive, accessible, and performant
+                  interfaces.
+                </p>
+                <p>
+                  I&apos;ve worked on diverse projects — from healthcare platforms and content creation tools to nonprofit
+                  websites and Slack bot dashboards. Whether full-time or freelance, I focus on writing clean code and
+                  delivering great user experiences.
+                </p>
+              </div>
+            </SpotlightCard>
+          </Reveal>
 
-            <div
-              ref={statsRef}
-              className={`grid grid-cols-2 gap-4 scroll-hidden ${statsVisible ? 'scroll-visible' : ''}`}
-            >
-              {[
-                { value: '3+', label: 'Years Experience' },
-                { value: '10+', label: 'Projects Completed' },
-                { value: '5+', label: 'Happy Clients' },
-                { value: '2+', label: 'Open Source' },
-              ].map((stat, i) => (
-                <div
-                  key={stat.label}
-                  className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 group"
-                  style={{ transitionDelay: `${i * 100}ms` }}
-                >
-                  <p className="text-3xl font-bold text-primary-600 dark:text-primary-400 group-hover:scale-110 transition-transform duration-300 inline-block">
-                    {stat.value}
-                  </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* Stats */}
+          {stats.map((stat, i) => (
+            <Reveal key={stat.label} delay={0.08 + i * 0.05}>
+              <StatCard {...stat} />
+            </Reveal>
+          ))}
         </div>
+
+        {/* Now */}
+        <Reveal className="mt-4" delay={0.1}>
+          <SpotlightCard innerClassName="p-5 sm:p-6">
+            <div className="flex flex-col gap-4 font-mono text-xs sm:flex-row sm:items-center sm:gap-8">
+              <span className="text-gray-500">$ now</span>
+              <span className="flex items-center gap-2 text-muted">
+                <Sparkles className="h-3.5 w-3.5 text-primary-500" aria-hidden />
+                Frontend Engineer at <span className="text-fg">UMMATY</span>
+              </span>
+              <span className="flex items-center gap-2 text-muted">
+                <Rocket className="h-3.5 w-3.5 text-syntax" aria-hidden />
+                Founder of <span className="text-fg">Liftlisted</span>
+              </span>
+              <span className="flex items-center gap-2 text-muted sm:ml-auto">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
+                Open to new opportunities
+              </span>
+            </div>
+          </SpotlightCard>
+        </Reveal>
       </div>
     </section>
+  );
+}
+
+function StatCard({ value, suffix, label }: { value: number; suffix: string; label: string }) {
+  return (
+    <SpotlightCard className="h-full" innerClassName="p-6">
+      <p className="text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
+        <CountUp value={value} suffix={suffix} />
+      </p>
+      <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-gray-500">{label}</p>
+    </SpotlightCard>
   );
 }
 

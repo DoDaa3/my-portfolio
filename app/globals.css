@@ -2,70 +2,165 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens (colors as RGB channels so Tailwind opacity modifiers work). Dark is the default look; .dark is set before first paint (lib/theme.ts) */
+:root {
+  --canvas: 250 250 250;
+  --surface: 255 255 255;
+  --surface-2: 244 244 245;
+  --line: rgba(9, 9, 11, 0.08);
+  --line-strong: rgba(9, 9, 11, 0.14);
+  --fg: 9 9 11;
+  --muted: 82 82 91;
+  --accent: #059669;
+  --accent-2: #0891b2;
+  --glow: rgba(16, 185, 129, 0.16);
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: 9 9 11;
+  --surface: 17 17 19;
+  --surface-2: 24 24 27;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --fg: 250 250 250;
+  --muted: 161 161 170;
+  --accent: #10b981;
+  --accent-2: #22d3ee;
+  --glow: rgba(16, 185, 129, 0.22);
+  color-scheme: dark;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100 transition-colors duration-300;
+    @apply bg-canvas text-fg font-sans antialiased;
     /* Never allow sideways scrolling; clip (unlike hidden) doesn't create a scroll container */
     overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(16, 185, 129, 0.28);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
 @layer components {
   .section-padding {
-    @apply py-20 px-4 sm:px-6 lg:px-8;
+    @apply py-24 sm:py-28 px-4 sm:px-6 lg:px-8;
   }
 
+  /* Kept for the case study and 404 pages */
   .section-title {
-    @apply text-3xl sm:text-4xl font-bold text-center mb-12;
+    @apply text-3xl sm:text-4xl font-semibold tracking-tight text-center mb-12;
   }
 
   .container-max {
     @apply max-w-6xl mx-auto;
   }
+
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  .glass {
+    @apply border border-line bg-surface/70 backdrop-blur-md;
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-md border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-muted;
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-surface-2 px-1 font-mono text-[10px] leading-none text-muted;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors duration-200;
+  }
+
+  .btn-primary {
+    @apply btn bg-fg text-canvas hover:bg-fg/90;
+  }
+
+  .btn-ghost {
+    @apply btn border border-line-strong text-fg hover:bg-surface-2;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line-strong bg-surface-2/60 px-4 py-3 text-sm text-fg placeholder:text-gray-500 outline-none transition-colors duration-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10;
+  }
 }
 
-/* Scroll-triggered animation helpers */
+/* Hero headline: each word slides up out of a mask. Pure CSS so it plays before hydration */
+.mask-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.mask-word > span {
+  display: inline-block;
+  transform: translate3d(0, 105%, 0);
+  animation: maskUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes maskUp {
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.fade-up {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  animation: caret 1.1s steps(1) infinite;
+}
+
+/* Legacy scroll helpers (case study page) */
 .scroll-hidden {
   opacity: 0;
-  transform: translateY(30px);
+  transform: translateY(24px);
   transition: opacity 0.6s ease-out, transform 0.6s ease-out;
 }
 
 .scroll-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-.scroll-hidden-left {
-  opacity: 0;
-  transform: translateX(-40px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-}
-
-.scroll-hidden-right {
-  opacity: 0;
-  transform: translateX(40px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-}
-
-.scroll-visible-x {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.scroll-hidden-scale {
-  opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
-}
-
-.scroll-visible-scale {
-  opacity: 1;
-  transform: scale(1);
 }
 
 /* Custom scrollbar */
@@ -78,11 +173,11 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 dark:bg-gray-700 rounded-full;
+  @apply bg-gray-300 dark:bg-gray-800 rounded-full;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-400 dark:bg-gray-600;
+  @apply bg-gray-400 dark:bg-gray-700;
 }
 
 /* Respect the OS "reduce motion" setting: show everything immediately, no movement */
@@ -101,10 +196,7 @@
     scroll-behavior: auto !important;
   }
 
-  .scroll-hidden,
-  .scroll-hidden-left,
-  .scroll-hidden-right,
-  .scroll-hidden-scale {
+  .scroll-hidden {
     opacity: 1;
     transform: none;
   }

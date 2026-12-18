@@ -1,15 +1,25 @@
 'use client';
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { useScrollAnimation } from '@/hooks/useScrollAnimation';
+import { Check, Clock, Copy, Mail, MapPin, Send } from 'lucide-react';
+import SectionHeading from '@/components/ui/SectionHeading';
+import SpotlightCard from '@/components/ui/SpotlightCard';
+import Reveal from '@/components/ui/Reveal';
+import Magnetic from '@/components/ui/Magnetic';
+import { profile } from '@/lib/profile';
 
 function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState({ type: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
-  const [titleRef, titleVisible] = useScrollAnimation<HTMLHeadingElement>();
-  const [infoRef, infoVisible] = useScrollAnimation(0.2);
-  const [formRef, formVisible] = useScrollAnimation<HTMLFormElement>(0.2);
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = () => {
+    navigator.clipboard?.writeText(profile.email).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -53,149 +63,155 @@ function Contact() {
   return (
     <section id="contact" className="section-padding">
       <div className="container-max">
-        <h2
-          ref={titleRef}
-          className={`section-title scroll-hidden ${titleVisible ? 'scroll-visible' : ''}`}
-        >
-          Get In <span className="text-primary-600 dark:text-primary-400">Touch</span>
-        </h2>
+        <SectionHeading
+          index="06"
+          label="contact"
+          title={
+            <>
+              Get In <span className="text-muted">Touch</span>
+            </>
+          }
+        />
 
-        <div className="grid md:grid-cols-2 gap-12">
+        <div className="grid gap-4 lg:grid-cols-[1fr_1.25fr]">
           {/* Contact info */}
-          <div
-            ref={infoRef}
-            className={`scroll-hidden-left ${infoVisible ? 'scroll-visible-x' : ''}`}
-          >
-            <h3 className="text-2xl font-semibold mb-4">Let's work together</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-8 leading-relaxed">
-              I'm always open to discussing new projects, creative ideas, or
-              opportunities to be part of your vision. Feel free to reach out!
-            </p>
+          <Reveal>
+            <SpotlightCard className="h-full" innerClassName="flex h-full flex-col p-6 sm:p-8">
+              <h3 className="text-2xl font-semibold tracking-tight text-fg">Let&apos;s work together</h3>
+              <p className="mt-3 leading-relaxed text-muted">
+                I&apos;m always open to discussing new projects, creative ideas, or opportunities to be part of your vision. Feel
+                free to reach out!
+              </p>
 
-            <div className="space-y-4">
-              {[
-                {
-                  icon: (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  ),
-                  label: 'Email',
-                  value: 'amineomar019@gmail.com',
-                },
-                {
-                  icon: (
-                    <>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </>
-                  ),
-                  label: 'Location',
-                  value: 'Casablanca, Morocco',
-                },
-                {
-                  icon: (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  ),
-                  label: 'Availability',
-                  value: 'Open to opportunities',
-                },
-              ].map((item, i) => (
-                <div
-                  key={item.label}
-                  className="flex items-center gap-4 group"
-                  style={{
-                    opacity: infoVisible ? 1 : 0,
-                    transform: infoVisible ? 'translateX(0)' : 'translateX(-20px)',
-                    transition: `opacity 0.4s ease ${300 + i * 150}ms, transform 0.4s ease ${300 + i * 150}ms`,
-                  }}
-                >
-                  <div className="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center group-hover:scale-110 group-hover:bg-primary-200 dark:group-hover:bg-primary-900/50 transition-all duration-300">
-                    <svg className="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      {item.icon}
-                    </svg>
+              <dl className="mt-8 space-y-3">
+                <div className="flex items-center gap-4 rounded-xl border border-line bg-surface-2/60 p-4">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-line bg-surface text-primary-500">
+                    <Mail className="h-4 w-4" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-gray-500">Email</dt>
+                    <dd className="truncate font-medium text-fg">
+                      <a href={`mailto:${profile.email}`} className="hover:text-primary-500 transition-colors">
+                        {profile.email}
+                      </a>
+                    </dd>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">{item.label}</p>
-                    <p className="font-medium">{item.value}</p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-surface hover:text-fg"
+                    aria-label={copied ? 'Email copied' : 'Copy email address'}
+                    title={copied ? 'Copied' : 'Copy'}
+                  >
+                    {copied ? <Check className="h-4 w-4 text-primary-500" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+                  </button>
                 </div>
-              ))}
-            </div>
-          </div>
+                {[
+                  { icon: MapPin, label: 'Location', value: 'Casablanca, Morocco' },
+                  { icon: Clock, label: 'Availability', value: 'Open to opportunities' },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex items-center gap-4 rounded-xl border border-line bg-surface-2/60 p-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-line bg-surface text-primary-500">
+                      <Icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    <div>
+                      <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-gray-500">{label}</dt>
+                      <dd className="font-medium text-fg">{value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+              <p aria-live="polite" className="sr-only">
+                {copied ? 'Email address copied to clipboard' : ''}
+              </p>
+            </SpotlightCard>
+          </Reveal>
 
           {/* Contact form */}
-          <form
-            ref={formRef}
-            onSubmit={handleSubmit}
-            className={`space-y-5 scroll-hidden-right ${formVisible ? 'scroll-visible-x' : ''}`}
-          >
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium mb-2">
-                Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all duration-200"
-                placeholder="Your name"
-              />
-            </div>
+          <Reveal delay={0.06}>
+            <SpotlightCard className="h-full" innerClassName="p-6 sm:p-8">
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <p className="font-mono text-[11px] text-gray-500">
+                  <span className="text-primary-500">POST</span> /api/contact
+                </p>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="name" className="mb-2 block text-sm font-medium text-fg">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      autoComplete="name"
+                      className="field"
+                      placeholder="Your name"
+                    />
+                  </div>
 
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium mb-2">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all duration-200"
-                placeholder="your@email.com"
-              />
-            </div>
+                  <div>
+                    <label htmlFor="email" className="mb-2 block text-sm font-medium text-fg">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      autoComplete="email"
+                      className="field"
+                      placeholder="your@email.com"
+                    />
+                  </div>
+                </div>
 
-            <div>
-              <label htmlFor="message" className="block text-sm font-medium mb-2">
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-                rows={5}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all duration-200 resize-none"
-                placeholder="Your message..."
-              />
-            </div>
+                <div>
+                  <label htmlFor="message" className="mb-2 block text-sm font-medium text-fg">
+                    Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={6}
+                    className="field resize-none"
+                    placeholder="Your message..."
+                  />
+                </div>
 
-            {status.message && (
-              <div
-                className={`p-4 rounded-lg text-sm ${
-                  status.type === 'success'
-                    ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
-                    : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300'
-                }`}
-              >
-                {status.message}
-              </div>
-            )}
+                {status.message && (
+                  <div
+                    role={status.type === 'error' ? 'alert' : 'status'}
+                    className={`rounded-lg border p-4 text-sm ${
+                      status.type === 'success'
+                        ? 'border-primary-500/30 bg-primary-500/10 text-primary-700 dark:text-primary-300'
+                        : 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300'
+                    }`}
+                  >
+                    {status.message}
+                  </div>
+                )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full px-6 py-3 bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white rounded-lg font-medium transition-all duration-300 hover:shadow-lg hover:shadow-primary-600/25 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-            >
-              {submitting ? 'Sending...' : 'Send Message'}
-            </button>
-          </form>
+                <Magnetic strength={0.12} className="w-full">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-primary w-full py-3 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {submitting ? 'Sending...' : 'Send Message'}
+                    {!submitting && <Send className="h-4 w-4" aria-hidden />}
+                  </button>
+                </Magnetic>
+              </form>
+            </SpotlightCard>
+          </Reveal>
         </div>
       </div>
     </section>
