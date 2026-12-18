@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, useEffect, type MouseEvent } from 'react';
+import { useState, useEffect, useRef, type MouseEvent, type ComponentType } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion } from 'motion/react';
-import { Search } from 'lucide-react';
+import { motion, AnimatePresence, type Variants } from 'motion/react';
+import { ArrowUpRight, Check, Copy, FileText, Search, Sparkles } from 'lucide-react';
 import DarkModeToggle from './DarkModeToggle';
-import { openCommandMenu } from '@/lib/events';
+import { openChat, openCommandMenu } from '@/lib/events';
+import { GithubIcon, LinkedinIcon, XIcon } from '@/components/ui/BrandIcons';
+import { profile } from '@/lib/profile';
 
 const navLinks = [
   { label: 'Home', href: '#hero' },
@@ -18,12 +20,68 @@ const navLinks = [
   { label: 'Contact', href: '#contact' },
 ];
 
+const socialLinks = [
+  { name: 'GitHub', url: profile.links.github, Icon: GithubIcon },
+  { name: 'LinkedIn', url: profile.links.linkedin, Icon: LinkedinIcon },
+  { name: 'X', url: profile.links.x, Icon: XIcon },
+];
+
+const item: Variants = {
+  open: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 32 } },
+  closed: { opacity: 0, y: 14, transition: { duration: 0.15 } },
+};
+
+type QuickActionProps = {
+  label: string;
+  hint?: string;
+  Icon: ComponentType<{ className?: string }>;
+  onClick: () => void;
+  href?: string;
+};
+
+function QuickAction({ label, hint, Icon, onClick, href }: QuickActionProps) {
+  const cls =
+    'glass group flex flex-col items-start gap-3 rounded-xl p-3 text-left transition-colors hover:border-primary-500/40 active:scale-[0.98]';
+  const inner = (
+    <>
+      <span className="flex w-full items-center justify-between">
+        <Icon className="h-4 w-4 text-primary-500" aria-hidden />
+        {hint && <span className="font-mono text-[10px] text-muted">{hint}</span>}
+      </span>
+      <span className="text-sm font-medium text-fg">{label}</span>
+    </>
+  );
+  return href ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} className={cls}>
+      {inner}
+    </a>
+  ) : (
+    <button type="button" onClick={onClick} className={cls}>
+      {inner}
+    </button>
+  );
+}
+
 function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const wasOpen = useRef(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      window.location.href = `mailto:${profile.email}`;
+    }
+  };
 
   // Highlight the link of the section in the middle of the screen
   useEffect(() => {
@@ -57,17 +115,41 @@ function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll when menu is open
+  // Lock body scroll, close on Escape, and move focus into / back out of the menu
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    if (isOpen) {
+      wasOpen.current = true;
+      requestAnimationFrame(() => firstLinkRef.current?.focus({ preventScroll: true }));
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      toggleRef.current?.focus({ preventScroll: true });
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    if (isOpen) window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
   }, [isOpen]);
+
+  // Close the menu if the screen grows past the mobile breakpoint
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => mq.matches && setIsOpen(false);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     setIsOpen(false);
     const el = document.querySelector(href);
     if (el) {
+      // Release the menu's scroll lock first, or the scroll gets cut short
+      document.body.style.overflow = '';
       el.scrollIntoView();
     } else {
       // On other pages (e.g. a case study), go back to that section on the home page
@@ -142,9 +224,11 @@ function Navbar() {
 
             {/* Mobile menu button */}
             <button
+              ref={toggleRef}
               onClick={() => setIsOpen(!isOpen)}
+              aria-controls="mobile-menu"
               className="relative grid h-9 w-9 place-items-center rounded-lg border border-line text-fg transition-colors hover:bg-surface-2 lg:hidden"
-              aria-label="Toggle menu"
+              aria-label={isOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isOpen}
             >
               <div className="flex h-3.5 w-4 flex-col justify-between">
@@ -165,56 +249,151 @@ function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile fullscreen overlay. Kept outside <nav>: the nav gets backdrop-blur when
-          scrolled, and a backdrop-filter traps fixed children inside the nav's box */}
-      <div
-        className={`lg:hidden fixed inset-0 z-[45] transition-all duration-400 ${
-          isOpen
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none'
-        }`}
-      >
-        {/* Backdrop */}
-        <div
-          className={`absolute inset-0 bg-canvas/95 backdrop-blur-lg transition-opacity duration-300 ${
-            isOpen ? 'opacity-100' : 'opacity-0'
-          }`}
-          onClick={() => setIsOpen(false)}
-        />
+      {/* Mobile menu. Kept outside <nav>: the nav gets backdrop-blur when scrolled,
+          and a backdrop-filter traps fixed children inside the nav's box */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            className="fixed inset-0 z-[45] lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.2, delay: 0.1 } }}
+            transition={{ duration: 0.25 }}
+          >
+            {/* Backdrop */}
+            <div className="absolute inset-0 bg-canvas/90 backdrop-blur-xl" onClick={() => setIsOpen(false)} />
+            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary-500/20 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
 
-        {/* Links */}
-        <div className="relative z-10 flex flex-col items-center justify-center h-full gap-2">
-          {navLinks.map((link, i) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={(e) => handleNavClick(e, link.href)}
-              className="px-8 py-3 text-2xl font-semibold tracking-tight text-fg transition-colors hover:text-primary-500"
-              style={{
-                opacity: isOpen ? 1 : 0,
-                transform: isOpen ? 'translateY(0)' : 'translateY(20px)',
-                transition: `opacity 0.3s ease ${isOpen ? 100 + i * 80 : 0}ms, transform 0.3s ease ${isOpen ? 100 + i * 80 : 0}ms, color 0.2s`,
+            <motion.div
+              className="pointer-events-none relative flex h-full flex-col overflow-y-auto px-4 pb-6 pt-20 sm:px-6 [&>*]:pointer-events-auto"
+              initial="closed"
+              animate="open"
+              exit="closed"
+              variants={{
+                open: { transition: { staggerChildren: 0.045, delayChildren: 0.05 } },
+                closed: { transition: { staggerChildren: 0.02, staggerDirection: -1 } },
               }}
             >
-              {link.label}
-            </a>
-          ))}
-          <a
-            href="/Omar-Amine-CV.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setIsOpen(false)}
-            className="btn-primary mt-4 px-8 py-3 text-base"
-            style={{
-              opacity: isOpen ? 1 : 0,
-              transform: isOpen ? 'translateY(0)' : 'translateY(20px)',
-              transition: `opacity 0.3s ease ${isOpen ? 100 + navLinks.length * 80 : 0}ms, transform 0.3s ease ${isOpen ? 100 + navLinks.length * 80 : 0}ms`,
-            }}
-          >
-            Resume
-          </a>
-        </div>
-      </div>
+              {/* Header line */}
+              <motion.div
+                variants={item}
+                className="mb-3 flex items-center justify-between font-mono text-[11px] text-muted"
+              >
+                <span>
+                  <span className="text-primary-500">~/omar</span>/navigate
+                </span>
+                <span>{navLinks.length} sections</span>
+              </motion.div>
+
+              {/* Links */}
+              <nav aria-label="Sections" className="glass overflow-hidden rounded-2xl">
+                <ul className="divide-y divide-line">
+                  {navLinks.map((link, i) => {
+                    const active = activeSection === link.href;
+                    return (
+                      <motion.li key={link.label} variants={item}>
+                        <a
+                          ref={i === 0 ? firstLinkRef : undefined}
+                          href={link.href}
+                          onClick={(e) => handleNavClick(e, link.href)}
+                          aria-current={active ? 'true' : undefined}
+                          className={`group relative flex items-center gap-4 px-4 py-3.5 transition-colors active:bg-surface-2 ${
+                            active ? 'bg-primary-500/[0.06]' : 'hover:bg-surface-2/60'
+                          }`}
+                        >
+                          {active && (
+                            <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary-500" />
+                          )}
+                          <span className={`w-6 font-mono text-xs tabular-nums ${active ? 'text-primary-500' : 'text-muted'}`}>
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <span className={`flex-1 text-xl font-semibold tracking-tight ${active ? 'text-fg' : 'text-fg/90'}`}>
+                            {link.label}
+                          </span>
+                          {active && (
+                            <span className="rounded-md border border-primary-500/30 px-1.5 py-0.5 font-mono text-[10px] text-primary-500">
+                              here
+                            </span>
+                          )}
+                          <ArrowUpRight
+                            aria-hidden
+                            className="h-4 w-4 text-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+                          />
+                        </a>
+                      </motion.li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
+              {/* Quick actions */}
+              <motion.div variants={item} className="mt-3 grid grid-cols-3 gap-2">
+                <QuickAction
+                  label="Search"
+                  hint="⌘K"
+                  Icon={Search}
+                  onClick={() => {
+                    setIsOpen(false);
+                    openCommandMenu();
+                  }}
+                />
+                <QuickAction
+                  label="Ask my AI"
+                  Icon={Sparkles}
+                  onClick={() => {
+                    setIsOpen(false);
+                    openChat();
+                  }}
+                />
+                <QuickAction label="Resume" hint="PDF" Icon={FileText} href="/Omar-Amine-CV.pdf" onClick={() => setIsOpen(false)} />
+              </motion.div>
+
+              {/* Footer: status, email, socials */}
+              <motion.div variants={item} className="mt-auto pt-6">
+                <div className="glass flex items-center justify-between gap-3 rounded-2xl p-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 text-xs text-muted">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-500 opacity-60 motion-reduce:animate-none" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-primary-500" />
+                      </span>
+                      Open to new opportunities
+                    </p>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      className="mt-1 flex max-w-full items-center gap-1.5 font-mono text-xs text-fg transition-colors hover:text-primary-500"
+                      aria-label="Copy email address"
+                    >
+                      {copied ? <Check className="h-3.5 w-3.5 shrink-0 text-primary-500" aria-hidden /> : <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+                      <span className="truncate">{copied ? 'Copied!' : profile.email}</span>
+                    </button>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {socialLinks.map(({ name, url, Icon }) => (
+                      <a
+                        key={name}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={name}
+                        className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+                      >
+                        <Icon className="h-4 w-4" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
