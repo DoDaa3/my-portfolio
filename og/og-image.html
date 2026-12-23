@@ -1,64 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <!--
-  Source for public/og-image.jpg (the link preview card, 1200×630).
-  Regenerate from the repo root:
-
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-    --window-size=1200,630 --virtual-time-budget=5000 \
-    --screenshot=og.png "file://$PWD/og/og-image.html" && \
-    sips -s format jpeg -s formatOptions 88 og.png --out public/og-image.jpg && rm og.png
+  Source for public/og-image.jpg, the picture shown when the site is shared.
+  Regenerate it with `node og/build.mjs` (needs Google Chrome), then bump ?v= in lib/site.ts.
 -->
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 1200px; height: 630px; overflow: hidden; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #030712;
-      color: #f9fafb;
-      position: relative;
-    }
-    .glow-a { position: absolute; width: 620px; height: 620px; left: -160px; top: -220px; border-radius: 50%; background: radial-gradient(circle, rgba(37, 99, 235, 0.35), transparent 65%); }
-    .glow-b { position: absolute; width: 700px; height: 700px; right: -200px; bottom: -320px; border-radius: 50%; background: radial-gradient(circle, rgba(59, 130, 246, 0.25), transparent 65%); }
-    .grid {
-      position: absolute; inset: 0;
-      background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse at 35% 50%, black 30%, transparent 75%);
-    }
-    .wrap { position: relative; display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 80px; }
+  <head>
+    <meta charset="utf-8" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet" />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #081029;
+        color: #ecf2ff;
+        font-family: Geist, sans-serif;
+      }
+      canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1200px;
+        height: 630px;
+      }
+      main {
+        position: absolute;
+        inset: 0 auto 0 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      h1 {
+        font-size: 118px;
+        font-weight: 600;
+        line-height: 0.98;
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        margin-top: 30px;
+        font-size: 45px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: #9dbdff;
+      }
+      p {
+        display: flex;
+        align-items: center;
+        margin-top: 50px;
+        font: 500 32px 'Geist Mono', monospace;
+      }
+      p b {
+        margin-right: 18px;
+        font-weight: 500;
+        color: #ffb82e;
+      }
+      p i {
+        width: 18px;
+        height: 36px;
+        margin-left: 8px;
+        background: #ffb82e;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas width="2400" height="1260"></canvas>
+    <main>
+      <h1>Omar<br />Amine</h1>
+      <h2>Frontend Engineer</h2>
+      <p><b>❯</b>omaramine.vercel.app<i></i></p>
+    </main>
+    <script type="module">
+      import { CHARSET, drawCover, sampleImage } from './glyphs.js';
 
-    .logo { font-size: 26px; font-weight: 800; color: #60a5fa; margin-bottom: 44px; }
-    .badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(34, 197, 94, 0.35); background: rgba(20, 83, 45, 0.3); color: #86efac; font-size: 20px; font-weight: 500; margin-bottom: 24px; }
-    .badge i { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 12px #22c55e; }
-    h1 { font-size: 92px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; background: linear-gradient(90deg, #2563eb, #60a5fa); -webkit-background-clip: text; color: transparent; padding-bottom: 6px; }
-    .role { margin-top: 18px; font-size: 36px; font-weight: 600; color: #e5e7eb; }
-    .stack { display: flex; gap: 12px; margin-top: 36px; }
-    .stack span { font-size: 20px; font-weight: 500; padding: 8px 16px; border-radius: 10px; background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(96, 165, 250, 0.25); color: #bfdbfe; }
-    .url { margin-top: 40px; font-size: 20px; color: #9ca3af; }
+      const W = 1200;
+      const H = 630;
+      const MONO = "'Geist Mono'";
+      const CELL = { w: 4, h: 7, font: 7.5 };
+      const FACE = { x: 658, w: 546, position: '50% 9%', zoom: 1.04 };
 
-    .photo { position: relative; flex-shrink: 0; }
-    .photo::before { content: ''; position: absolute; inset: -18px; border-radius: 36px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); opacity: 0.45; filter: blur(28px); }
-    .photo img { position: relative; display: block; width: 300px; height: 400px; object-fit: cover; object-position: center 18%; border-radius: 28px; border: 2px solid rgba(147, 197, 253, 0.3); }
-  </style>
-</head>
-<body>
-  <div class="glow-a"></div>
-  <div class="glow-b"></div>
-  <div class="grid"></div>
-  <div class="wrap">
-    <div>
-      <div class="logo">&lt;Omar /&gt;</div>
-      <div class="badge"><i></i>Open to new opportunities</div>
-      <h1>Omar Amine</h1>
-      <div class="role">Frontend Engineer · Casablanca</div>
-      <div class="stack"><span>React</span><span>Next.js</span><span>TypeScript</span><span>Tailwind CSS</span></div>
-      <div class="url">omaramine.vercel.app</div>
-    </div>
-    <div class="photo"><img src="../public/images/profile.png" alt="" /></div>
-  </div>
-</body>
+      // The same picture every time
+      let seed = 7;
+      const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+      const char = () => CHARSET[(random() * CHARSET.length) | 0];
+
+      await Promise.all([document.fonts.load(`500 32px ${MONO}`), document.fonts.load(`400 10px ${MONO}`), document.fonts.load('600 118px Geist')]);
+      const img = new Image();
+      img.src = '../public/images/profile.png';
+      await img.decode();
+
+      const ctx = document.querySelector('canvas').getContext('2d');
+      ctx.scale(2, 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Code behind everything, like the hero. Quieter under the text
+      ctx.font = `400 15px ${MONO}`;
+      for (let y = 10; y < H; y += 21) {
+        for (let x = 8; x < W; x += 15) {
+          ctx.fillStyle = `rgba(108,156,255,${(x < 640 ? 0.07 : 0.1) + random() * 0.07})`;
+          ctx.fillText(char(), x, y);
+        }
+      }
+
+      // The portrait: code on the left, compiled into the photo on the right
+      const cols = Math.ceil(FACE.w / CELL.w);
+      const rows = Math.ceil(H / CELL.h);
+      const { chars, colors, backdrop } = sampleImage(img, { cell: CELL, family: MONO, cols, rows, position: FACE.position, zoom: FACE.zoom, look: 'portrait', dark: true });
+      const photo = Object.assign(document.createElement('canvas'), { width: cols * CELL.w * 2, height: rows * CELL.h * 2 });
+      const photoCtx = photo.getContext('2d');
+      photoCtx.scale(2, 2);
+      photoCtx.imageSmoothingQuality = 'high';
+      drawCover(photoCtx, img, cols * CELL.w, rows * CELL.h, FACE.position, FACE.zoom);
+
+      ctx.font = `500 ${CELL.font}px ${MONO}`;
+      for (let i = 0; i < cols * rows; i++) {
+        if (backdrop[i]) continue;
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const x = FACE.x + c * CELL.w;
+        const y = r * CELL.h;
+        // How far past the slanted line between code and photo this cell is
+        const past = c * CELL.w - FACE.w * 0.5 + (r / rows - 0.42) * 150 + (random() - 0.5) * 34;
+        if (past > 12) {
+          ctx.drawImage(photo, c * CELL.w * 2, r * CELL.h * 2, CELL.w * 2, CELL.h * 2, x, y, CELL.w, CELL.h);
+          continue;
+        }
+        ctx.fillStyle = '#081029';
+        ctx.fillRect(x, y, CELL.w, CELL.h);
+        const edge = past > -9;
+        ctx.fillStyle = edge ? '#ffb82e' : colors[i];
+        ctx.fillText(edge ? char() : chars[i], x + CELL.w / 2, y + CELL.h / 2 + 0.5);
+      }
+      document.title = 'ready';
+    </script>
+  </body>
 </html>

@@ -110,7 +110,7 @@ Then open [http://localhost:3000](http://localhost:3000).
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
     --no-pdf-header-footer --print-to-pdf=public/Omar-Amine-CV.pdf "file://$PWD/cv/cv.html"
   ```
-- **Link preview image:** edit `og/og-image.html`. The command to regenerate the image is in the comment at the top of that file.
+- **Link preview image:** edit `og/og-image.html`, run `node og/build.mjs`, then bump `?v=` in `lib/site.ts`.
 
 ## Deployment
 
