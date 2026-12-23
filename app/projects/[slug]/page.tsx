@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { caseStudies, getCaseStudy, type CaseStudyImage } from '@/lib/caseStudies';
+import { orderProjects } from '@/lib/projectOrder';
 import { OG_IMAGE, SITE_NAME } from '@/lib/site';
 import YouTubeSegment from '@/components/YouTubeSegment';
 
@@ -71,8 +72,8 @@ export default async function CaseStudyPage({ params }: PageProps) {
   const study = getCaseStudy((await params).slug);
   if (!study) notFound();
 
-  const index = caseStudies.indexOf(study);
-  const nextStudy = caseStudies[(index + 1) % caseStudies.length];
+  const ordered = orderProjects(caseStudies);
+  const nextStudy = ordered[(ordered.indexOf(study) + 1) % ordered.length];
 
   return (
     <article className="pt-28 pb-20 px-4 sm:px-6 lg:px-8">
