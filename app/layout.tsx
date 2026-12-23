@@ -60,7 +60,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body>
+      {/* Browser extensions such as ColorZilla add attributes to <body> before React loads */}
+      <body suppressHydrationWarning>
         <ThemeProvider>
           <div className="min-h-screen flex flex-col">
             <Navbar />
