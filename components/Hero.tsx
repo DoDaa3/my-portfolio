@@ -1,12 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { ArrowRight, Command, Download, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Command, Download, Pause, Play, Sparkles } from 'lucide-react';
 import MaskedReveal from '@/components/ui/MaskedReveal';
 import Magnetic from '@/components/ui/Magnetic';
 import CodeField from '@/components/ui/CodeField';
+import CodeSculpture, { type SculptureHandle } from '@/components/ui/CodeSculpture';
 import { openChat, openCommandMenu, startWave } from '@/lib/events';
 import { rippleElements } from '@/lib/ripple';
+import { SHAPES, type ShapeId } from '@/lib/sculpture/shapes';
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView();
 
@@ -22,10 +24,22 @@ function Backdrop({ onWave }: { onWave: (x: number, y: number) => void }) {
   );
 }
 
-function StatusCard() {
+const STACK: { label: string; shape: ShapeId }[] = [
+  { label: 'React', shape: 'react' },
+  { label: 'Next.js', shape: 'next' },
+  { label: 'TypeScript', shape: 'typescript' },
+];
+
+interface StatusCardProps {
+  /** The skill the 3D object shows right now */
+  shape: ShapeId;
+  onPick: (shape: ShapeId) => void;
+  playing: boolean;
+  onTogglePlaying: () => void;
+}
+
+function StatusCard({ shape, onPick, playing, onTogglePlaying }: StatusCardProps) {
   const lines: { key: string; value: ReactNode }[] = [
-    { key: 'name', value: <span className="text-signal-ink">&quot;Omar Amine&quot;</span> },
-    { key: 'role', value: <span className="text-signal-ink">&quot;Frontend Engineer&quot;</span> },
     {
       key: 'status',
       value: (
@@ -45,10 +59,20 @@ function StatusCard() {
       value: (
         <span className="text-muted">
           [
-          {['React', 'Next.js', 'TypeScript'].map((s, i, all) => (
-            <span key={s}>
-              <span className="text-signal-ink">&quot;{s}&quot;</span>
-              {i < all.length - 1 && ', '}
+          {STACK.map((s, i) => (
+            <span key={s.label}>
+              <button
+                type="button"
+                onClick={() => onPick(s.shape)}
+                aria-label={`Show ${s.label} in 3D`}
+                aria-pressed={shape === s.shape}
+                className={`rounded px-0.5 leading-[22px] underline decoration-dotted underline-offset-4 transition-colors duration-300 ${
+                  shape === s.shape ? 'bg-signal text-midnight decoration-transparent' : 'text-signal-ink decoration-signal-ink/50 hover:bg-signal/20'
+                }`}
+              >
+                &quot;{s.label}&quot;
+              </button>
+              {i < STACK.length - 1 && ', '}
             </span>
           ))}
           ]
@@ -65,10 +89,15 @@ function StatusCard() {
         <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
         <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
         <span className="ml-2 font-mono text-[11px] text-muted">~/omar/profile.ts</span>
-        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-primary-500/30 bg-primary-500/10 px-2 py-0.5 font-mono text-[10px] text-primary-600 dark:text-primary-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
-          live
-        </span>
+        <button
+          type="button"
+          onClick={onTogglePlaying}
+          aria-label={playing ? 'Pause the 3D animation' : 'Play the 3D animation'}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-primary-500/30 bg-primary-500/10 px-2.5 py-1 font-mono text-[10px] text-primary-600 transition-colors hover:bg-primary-500/20 motion-reduce:hidden dark:text-primary-300"
+        >
+          {playing ? <Pause className="h-2.5 w-2.5 fill-current" aria-hidden /> : <Play className="h-2.5 w-2.5 fill-current" aria-hidden />}
+          {playing ? 'live' : 'paused'}
+        </button>
       </div>
 
       {/* Code */}
@@ -136,8 +165,15 @@ function Line({ n, children }: { n: number; children: ReactNode }) {
 
 function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const sculptureRef = useRef<SculptureHandle>(null);
+  const [shape, setShape] = useState<ShapeId>('code');
+  const [playing, setPlaying] = useState(true);
 
-  const ripple = useCallback((x: number, y: number) => rippleElements(sectionRef.current, x, y), []);
+  const ripple = useCallback((x: number, y: number) => {
+    rippleElements(sectionRef.current, x, y);
+    sculptureRef.current?.wave(x, y);
+  }, []);
+  const nextShape = useCallback(() => setShape((s) => SHAPES[(SHAPES.indexOf(s) + 1) % SHAPES.length]), []);
 
   // One wave from the caret after the intro, so visitors discover the background reacts
   useEffect(() => {
@@ -222,12 +258,17 @@ function Hero() {
           </div>
 
           <p className="fade-up mt-8 hidden items-center gap-2 font-mono text-xs text-muted sm:flex" style={{ ['--d' as string]: '850ms' }}>
-            Click anywhere to make waves, or press <span className="kbd">⌘</span>
-            <span className="kbd">K</span> to jump around
+            Drag the 3D shape, click to make waves, or press <span className="kbd">⌘</span>
+            <span className="kbd">K</span>
           </p>
         </div>
 
-        <StatusCard />
+        <div className="min-w-0">
+          <CodeSculpture ref={sculptureRef} shape={shape} playing={playing} onNext={nextShape} className="h-[290px] sm:h-[360px] lg:h-[clamp(250px,calc(100svh-30rem),460px)]" />
+          <div className="relative mt-2">
+            <StatusCard shape={shape} onPick={setShape} playing={playing} onTogglePlaying={() => setPlaying((p) => !p)} />
+          </div>
+        </div>
       </div>
     </section>
   );
