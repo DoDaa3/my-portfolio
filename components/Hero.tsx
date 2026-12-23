@@ -1,14 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Command, Download, Pause, Play, Sparkles } from 'lucide-react';
+import { ArrowRight, Command, Download, Sparkles } from 'lucide-react';
 import MaskedReveal from '@/components/ui/MaskedReveal';
 import Magnetic from '@/components/ui/Magnetic';
 import CodeField from '@/components/ui/CodeField';
-import CodeSculpture, { type SculptureHandle } from '@/components/ui/CodeSculpture';
+import CodeStage, { type StageHandle } from '@/components/ui/CodeStage';
 import { openChat, openCommandMenu, startWave } from '@/lib/events';
 import { rippleElements } from '@/lib/ripple';
-import { SHAPES, type ShapeId } from '@/lib/sculpture/shapes';
+import type { ShapeId } from '@/lib/sculpture/shapes';
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView();
 
@@ -30,16 +30,10 @@ const STACK: { label: string; shape: ShapeId }[] = [
   { label: 'TypeScript', shape: 'typescript' },
 ];
 
-interface StatusCardProps {
-  /** The skill the 3D object shows right now */
-  shape: ShapeId;
-  onPick: (shape: ShapeId) => void;
-  playing: boolean;
-  onTogglePlaying: () => void;
-}
-
-function StatusCard({ shape, onPick, playing, onTogglePlaying }: StatusCardProps) {
+function StatusCard({ onPick }: { onPick?: (shape: ShapeId) => void }) {
   const lines: { key: string; value: ReactNode }[] = [
+    { key: 'name', value: <span className="text-signal-ink">&quot;Omar Amine&quot;</span> },
+    { key: 'role', value: <span className="text-signal-ink">&quot;Frontend Engineer&quot;</span> },
     {
       key: 'status',
       value: (
@@ -61,17 +55,18 @@ function StatusCard({ shape, onPick, playing, onTogglePlaying }: StatusCardProps
           [
           {STACK.map((s, i) => (
             <span key={s.label}>
-              <button
-                type="button"
-                onClick={() => onPick(s.shape)}
-                aria-label={`Show ${s.label} in 3D`}
-                aria-pressed={shape === s.shape}
-                className={`rounded px-0.5 leading-[22px] underline decoration-dotted underline-offset-4 transition-colors duration-300 ${
-                  shape === s.shape ? 'bg-signal text-midnight decoration-transparent' : 'text-signal-ink decoration-signal-ink/50 hover:bg-signal/20'
-                }`}
-              >
-                &quot;{s.label}&quot;
-              </button>
+              {onPick ? (
+                <button
+                  type="button"
+                  onClick={() => onPick(s.shape)}
+                  aria-label={`Turn the code into ${s.label} in 3D`}
+                  className="rounded text-signal-ink underline decoration-signal-ink/40 decoration-dotted underline-offset-4 transition-colors hover:bg-signal/20"
+                >
+                  &quot;{s.label}&quot;
+                </button>
+              ) : (
+                <span className="text-signal-ink">&quot;{s.label}&quot;</span>
+              )}
               {i < STACK.length - 1 && ', '}
             </span>
           ))}
@@ -82,27 +77,22 @@ function StatusCard({ shape, onPick, playing, onTogglePlaying }: StatusCardProps
   ];
 
   return (
-    <div className="fade-up glass relative overflow-hidden rounded-2xl shadow-2xl shadow-black/10 dark:shadow-black/50" style={{ ['--d' as string]: '450ms' }}>
+    <div className="glass relative overflow-hidden rounded-2xl shadow-2xl shadow-black/10 dark:shadow-black/50">
       {/* Title bar */}
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
         <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
         <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
         <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
         <span className="ml-2 font-mono text-[11px] text-muted">~/omar/profile.ts</span>
-        <button
-          type="button"
-          onClick={onTogglePlaying}
-          aria-label={playing ? 'Pause the 3D animation' : 'Play the 3D animation'}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-primary-500/30 bg-primary-500/10 px-2.5 py-1 font-mono text-[10px] text-primary-600 transition-colors hover:bg-primary-500/20 motion-reduce:hidden dark:text-primary-300"
-        >
-          {playing ? <Pause className="h-2.5 w-2.5 fill-current" aria-hidden /> : <Play className="h-2.5 w-2.5 fill-current" aria-hidden />}
-          {playing ? 'live' : 'paused'}
-        </button>
+        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-primary-500/30 bg-primary-500/10 px-2 py-0.5 font-mono text-[10px] text-primary-600 dark:text-primary-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
+          live
+        </span>
       </div>
 
       {/* Code */}
-      <pre className="overflow-x-auto px-4 py-4 font-mono text-[10.5px] leading-6 min-[400px]:text-[11.5px] sm:text-[13px]">
-        <code>
+      <pre className="overflow-x-auto px-3 py-4 min-[360px]:px-4 font-mono text-[9.5px] leading-6 min-[360px]:text-[10.5px] min-[400px]:text-[11.5px] sm:px-5 sm:py-5 sm:text-[14px] sm:leading-[30px] lg:text-[13px] xl:text-[14px]">
+        <code data-code className="block">
           <Line n={1}>
             <span className="text-primary-600 dark:text-primary-400">export const</span> <span className="text-fg">omar</span>{' '}
             <span className="text-muted">=</span> <span className="text-muted">{'{'}</span>
@@ -165,15 +155,15 @@ function Line({ n, children }: { n: number; children: ReactNode }) {
 
 function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const sculptureRef = useRef<SculptureHandle>(null);
-  const [shape, setShape] = useState<ShapeId>('code');
-  const [playing, setPlaying] = useState(true);
+  const stageRef = useRef<StageHandle>(null);
+  const [shape, setShape] = useState<ShapeId>('page');
+  const [flat, setFlat] = useState(false);
+  const goFlat = useCallback(() => setFlat(true), []);
 
   const ripple = useCallback((x: number, y: number) => {
     rippleElements(sectionRef.current, x, y);
-    sculptureRef.current?.wave(x, y);
+    stageRef.current?.wave(x, y);
   }, []);
-  const nextShape = useCallback(() => setShape((s) => SHAPES[(SHAPES.indexOf(s) + 1) % SHAPES.length]), []);
 
   // One wave from the caret after the intro, so visitors discover the background reacts
   useEffect(() => {
@@ -258,16 +248,15 @@ function Hero() {
           </div>
 
           <p className="fade-up mt-8 hidden items-center gap-2 font-mono text-xs text-muted sm:flex" style={{ ['--d' as string]: '850ms' }}>
-            Drag the 3D shape, click to make waves, or press <span className="kbd">⌘</span>
+            Click anywhere to make waves, drag the 3D shapes, or press <span className="kbd">⌘</span>
             <span className="kbd">K</span>
           </p>
         </div>
 
-        <div className="min-w-0">
-          <CodeSculpture ref={sculptureRef} shape={shape} playing={playing} onNext={nextShape} className="h-[290px] sm:h-[360px] lg:h-[clamp(250px,calc(100svh-30rem),460px)]" />
-          <div className="relative mt-2">
-            <StatusCard shape={shape} onPick={setShape} playing={playing} onTogglePlaying={() => setPlaying((p) => !p)} />
-          </div>
+        <div className="fade-up min-w-0" style={{ ['--d' as string]: '450ms' }}>
+          <CodeStage ref={stageRef} shape={shape} onPick={setShape} onUnsupported={goFlat} className="h-[400px] sm:h-[500px] lg:h-[clamp(420px,calc(100svh-19rem),560px)]">
+            <StatusCard onPick={flat ? undefined : setShape} />
+          </CodeStage>
         </div>
       </div>
     </section>

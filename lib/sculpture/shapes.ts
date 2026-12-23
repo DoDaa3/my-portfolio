@@ -1,5 +1,5 @@
 /**
- * The 3D shapes of the hero sculpture, described as lists of small tiles.
+ * The 3D shapes that the code in the hero turns into, described as lists of small tiles.
  *
  * Everything is made of three building blocks: a bar with a rectangular section that
  * follows a path, a tube around a circle, and a ball. Each tile carries one character,
@@ -7,11 +7,14 @@
  */
 import { CHARSET } from '@/lib/glyphs';
 
-export type ShapeId = 'code' | 'react' | 'next' | 'typescript';
-export const SHAPES: ShapeId[] = ['code', 'react', 'next', 'typescript'];
+type ModelId = 'brackets' | 'react' | 'next' | 'typescript';
+/** `page` is the code itself, lying flat in the editor window */
+export type ShapeId = 'page' | ModelId;
+const MODEL_IDS: ModelId[] = ['brackets', 'react', 'next', 'typescript'];
+export const SHAPES: ShapeId[] = ['page', ...MODEL_IDS];
 
-/** Characters on the tiles: the same set as the background, plus an empty tile */
-export const TILE_CHARS = `${CHARSET} `;
+/** Characters on the tiles: the same set as the background, plus quotes and an empty tile */
+export const TILE_CHARS = `${CHARSET}"' `;
 /** Width of a tile compared to its height, like a monospace character */
 export const TILE_ASPECT = 0.64;
 
@@ -25,6 +28,13 @@ const ICE = 2;
 const AMBER = 3;
 /** Cobalt with quiet characters, so what stands on it stays readable */
 const PLATE = 4;
+/** Tones from here on are the text colors of the page: only the character shows, no tile */
+export const FIRST_TEXT_TONE = 5;
+export const TEXT_TONES = 8;
+
+/** Marks tiles that never settle: they keep rising from the window to the shape */
+const DUST = -2;
+const DUST_COUNT = 130;
 
 type Vec = [number, number, number];
 
@@ -211,8 +221,8 @@ type Modeler = ReturnType<typeof modeler>;
 
 const D = Math.SQRT1_2;
 
-const MODELS: Record<ShapeId, { source: string; build: (m: Modeler) => void }> = {
-  code: {
+const MODELS: Record<ModelId, { source: string; build: (m: Modeler) => void }> = {
+  brackets: {
     source: 'export default function Portfolio() { return <Hero name="Omar Amine" role="Frontend Engineer" />; } ',
     build: ({ bar }) => {
       const width = 0.26;
@@ -291,48 +301,68 @@ const MODELS: Record<ShapeId, { source: string; build: (m: Modeler) => void }> =
 
 export interface ShapeSet {
   count: number;
-  tiles: Record<ShapeId, Float32Array>;
-  /** A flat sheet of characters, like the page background: where every tile starts */
-  sheet: Float32Array;
+  tiles: Record<ModelId, Float32Array>;
   /** Four random numbers per tile */
   seeds: Float32Array;
 }
 
+/** Tiles travel to a similar place in the next shape, with some disorder */
+const travelOrder = (x: number, y: number) => x * 0.8 + y * 0.5 + Math.random() * 0.7;
+
+/** Stretches a list of tiles to `count`. Spare tiles wait inside another one with no size */
+function spread(tiles: number[][], count: number, data: Float32Array) {
+  let last = -1;
+  for (let i = 0; i < count; i++) {
+    const from = Math.floor((i * tiles.length) / count);
+    data.set(tiles[from], i * TILE_FLOATS);
+    if (from === last) data[i * TILE_FLOATS + 3] = data[i * TILE_FLOATS + 11] = 0;
+    last = from;
+  }
+  return data;
+}
+
 /** Builds every shape with the same number of tiles, so any of them can turn into any other */
 export function buildShapes(tile: number): ShapeSet {
-  const models = SHAPES.map((id) => {
+  const models = MODEL_IDS.map((id) => {
     const m = modeler(tile, MODELS[id].source);
     MODELS[id].build(m);
-    // Tiles travel to a similar place in the next shape, with some disorder
     return m.out
-      .map((t) => ({ t, key: t[0] * 0.8 + t[1] * 0.5 + Math.random() * 0.7 }))
+      .map((t) => ({ t, key: travelOrder(t[0], t[1]) }))
       .sort((a, b) => a.key - b.key)
       .map(({ t }) => t);
   });
-  const count = Math.max(...models.map((m) => m.length));
-  const tiles = {} as Record<ShapeId, Float32Array>;
-  models.forEach((model, k) => {
-    const data = new Float32Array(count * TILE_FLOATS);
-    let last = -1;
-    for (let i = 0; i < count; i++) {
-      const from = Math.floor((i * model.length) / count);
-      data.set(model[from], i * TILE_FLOATS);
-      // Spare tiles wait inside the shape with no size
-      if (from === last) data[i * TILE_FLOATS + 3] = data[i * TILE_FLOATS + 11] = 0;
-      last = from;
-    }
-    tiles[SHAPES[k]] = data;
+  const solid = Math.max(...models.map((m) => m.length));
+  const count = solid + DUST_COUNT;
+  const dust = Array.from({ length: DUST_COUNT }, () => {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.sqrt(Math.random());
+    const tone = [COBALT, COBALT, ICE, AMBER][Math.floor(Math.random() * 4)];
+    return [Math.cos(a) * r * 1.15, 0, Math.sin(a) * r * 0.5, 0.75, 0, 0, 0, 1, tone, DUST, Math.floor(Math.random() * CHARSET.length), 0.75];
   });
-
+  const tiles = {} as Record<ModelId, Float32Array>;
+  models.forEach((model, k) => {
+    const data = spread(model, solid, new Float32Array(count * TILE_FLOATS));
+    dust.forEach((d, i) => data.set(d, (solid + i) * TILE_FLOATS));
+    tiles[MODEL_IDS[k]] = data;
+  });
   const seeds = Float32Array.from({ length: count * 4 }, (_, i) => (i % 4 === 3 ? Math.random() : Math.random() * 2 - 1));
-  const sheet = new Float32Array(count * TILE_FLOATS);
-  const columns = Math.ceil(Math.sqrt((count * 1.25) / TILE_ASPECT));
-  const rows = Math.ceil(count / columns);
-  for (let i = 0; i < count; i++) {
-    // Column by column, so the sheet lifts off in the same order as the shape is sorted
-    const c = Math.floor(i / rows);
-    const r = i % rows;
-    sheet.set([((c + 0.5) / columns - 0.5) * 3.2, (0.5 - (r + 0.5) / rows) * 2.5, -0.6, 0.8, 0, 0, 0, 1, NAVY, -1, (Math.random() * CHARSET.length) | 0, 0.8], i * TILE_FLOATS);
-  }
-  return { count, tiles, sheet, seeds };
+  return { count, tiles, seeds };
+}
+
+/** One character of the page: its middle in shape units, its height in tiles, its text color */
+export interface Letter {
+  x: number;
+  y: number;
+  height: number;
+  char: string;
+  tone: number;
+}
+
+/** The code in the window as tiles. Each letter hides a stack of spare tiles that pour out of it */
+export function buildPage(letters: Letter[], count: number) {
+  const tiles = letters
+    .map((l) => ({ l, key: travelOrder(l.x, l.y) }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ l }) => [l.x, l.y, 0, l.height, 0, 0, 0, 1, FIRST_TEXT_TONE + l.tone, -1, Math.max(0, TILE_CHARS.indexOf(l.char)), l.height]);
+  return spread(tiles, count, new Float32Array(count * TILE_FLOATS));
 }
