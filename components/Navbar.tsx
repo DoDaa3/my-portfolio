@@ -179,7 +179,7 @@ function Navbar() {
     <>
       <nav className="fixed left-0 right-0 top-0 z-50 px-3 pt-3 sm:px-4">
         <div
-          className={`mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl px-3 transition-all duration-300 sm:px-4 ${
+          className={`mx-auto flex h-14 max-w-[76rem] items-center justify-between rounded-2xl px-3 transition-all duration-300 sm:px-4 ${
             scrolled ? 'glass shadow-lg shadow-black/5 dark:shadow-black/30' : 'border border-transparent'
           }`}
         >
@@ -234,7 +234,7 @@ function Navbar() {
               href="/Omar-Amine-CV.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden h-9 items-center rounded-lg bg-fg px-3.5 text-sm font-medium text-canvas transition-colors hover:bg-fg/90 lg:inline-flex"
+              className="hidden h-9 items-center rounded-lg bg-primary-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-primary-500 lg:inline-flex"
             >
               Resume
             </a>
@@ -285,7 +285,7 @@ function Navbar() {
             {/* Backdrop */}
             <div className="absolute inset-0 bg-canvas/90 backdrop-blur-xl" onClick={() => setIsOpen(false)} />
             <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary-500/20 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-signal/10 blur-3xl" />
 
             <motion.div
               className="pointer-events-none relative flex h-full flex-col overflow-y-auto px-4 pb-6 pt-20 sm:px-6 [&>*]:pointer-events-auto"

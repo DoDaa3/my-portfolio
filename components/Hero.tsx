@@ -1,44 +1,44 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { ArrowRight, Command, Download, Sparkles } from 'lucide-react';
 import MaskedReveal from '@/components/ui/MaskedReveal';
 import Magnetic from '@/components/ui/Magnetic';
-import CodeField from '@/components/ui/CodeField';
-import { openChat, openCommandMenu } from '@/lib/events';
+import CodeField, { WAVE_SPEED } from '@/components/ui/CodeField';
+import { openChat, openCommandMenu, startWave } from '@/lib/events';
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView();
 
 /** Code-character backdrop with soft edges and a blue wash behind the content */
-function Backdrop() {
+function Backdrop({ onWave }: { onWave: (x: number, y: number) => void }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_90%_80%_at_50%_45%,black_35%,transparent_85%)]">
-        <CodeField />
+        <CodeField onWave={onWave} />
       </div>
-      <div className="absolute left-1/2 top-0 h-[420px] w-[900px] -translate-x-1/2 rounded-full bg-primary-500/10 blur-3xl dark:bg-primary-500/[0.08]" />
+      <div className="absolute left-1/2 top-0 h-[420px] w-[900px] -translate-x-1/2 rounded-full bg-primary-500/15 blur-3xl" />
     </div>
   );
 }
 
 function StatusCard() {
   const lines: { key: string; value: ReactNode }[] = [
-    { key: 'name', value: <span className="text-amber-600 dark:text-amber-300">&quot;Omar Amine&quot;</span> },
-    { key: 'role', value: <span className="text-amber-600 dark:text-amber-300">&quot;Frontend Engineer&quot;</span> },
+    { key: 'name', value: <span className="text-signal-ink">&quot;Omar Amine&quot;</span> },
+    { key: 'role', value: <span className="text-signal-ink">&quot;Frontend Engineer&quot;</span> },
     {
       key: 'status',
       value: (
-        <span className="inline-flex items-center gap-2 text-amber-600 dark:text-amber-300">
+        <span className="inline-flex items-center gap-2 text-signal-ink">
           &quot;Open to opportunities&quot;
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75 motion-safe:animate-ping" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary-500" />
+            <span className="absolute inline-flex h-full w-full rounded-full bg-signal opacity-75 motion-safe:animate-ping" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
           </span>
         </span>
       ),
     },
-    { key: 'location', value: <span className="text-amber-600 dark:text-amber-300">&quot;Casablanca, MA&quot;</span> },
-    { key: 'remote', value: <span className="text-violet-600 dark:text-violet-300">true</span> },
+    { key: 'location', value: <span className="text-signal-ink">&quot;Casablanca, MA&quot;</span> },
+    { key: 'remote', value: <span className="text-primary-600 dark:text-primary-400">true</span> },
     {
       key: 'stack',
       value: (
@@ -46,7 +46,7 @@ function StatusCard() {
           [
           {['React', 'Next.js', 'TypeScript'].map((s, i, all) => (
             <span key={s}>
-              <span className="text-amber-600 dark:text-amber-300">&quot;{s}&quot;</span>
+              <span className="text-signal-ink">&quot;{s}&quot;</span>
               {i < all.length - 1 && ', '}
             </span>
           ))}
@@ -63,7 +63,7 @@ function StatusCard() {
         <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
         <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
         <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-700" />
-        <span className="ml-2 font-mono text-[11px] text-gray-500">~/omar/profile.ts</span>
+        <span className="ml-2 font-mono text-[11px] text-muted">~/omar/profile.ts</span>
         <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-primary-500/30 bg-primary-500/10 px-2 py-0.5 font-mono text-[10px] text-primary-600 dark:text-primary-300">
           <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
           live
@@ -74,7 +74,7 @@ function StatusCard() {
       <pre className="overflow-x-auto px-4 py-4 font-mono text-[10.5px] leading-6 min-[400px]:text-[11.5px] sm:text-[13px]">
         <code>
           <Line n={1}>
-            <span className="text-violet-600 dark:text-violet-300">export const</span> <span className="text-syntax">omar</span>{' '}
+            <span className="text-primary-600 dark:text-primary-400">export const</span> <span className="text-fg">omar</span>{' '}
             <span className="text-muted">=</span> <span className="text-muted">{'{'}</span>
           </Line>
           {lines.map((l, i) => (
@@ -89,7 +89,7 @@ function StatusCard() {
           <Line n={lines.length + 2}>
             <span className="text-muted">{'}'}</span>
             <span className="text-muted">;</span>
-            <span className="caret ml-0.5 inline-block h-4 w-[7px] translate-y-[3px] bg-primary-500" aria-hidden />
+            <span className="caret ml-0.5 inline-block h-4 w-[7px] translate-y-[3px] bg-signal" aria-hidden data-wave-origin />
           </Line>
         </code>
       </pre>
@@ -124,7 +124,7 @@ function StatusCard() {
 
 function Line({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <span className="block whitespace-pre">
+    <span className="block whitespace-pre" data-ripple>
       <span className="mr-3 inline-block w-3 select-none text-right text-gray-400 dark:text-gray-600 sm:mr-4 sm:w-4" aria-hidden>
         {n}
       </span>
@@ -134,17 +134,49 @@ function Line({ n, children }: { n: number; children: ReactNode }) {
 }
 
 function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // The wave runs through the page itself: each marked element jumps when the front gets to it
+  const ripple = useCallback((x: number, y: number) => {
+    const amber = `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--signal')})`;
+    sectionRef.current?.querySelectorAll<HTMLElement>('[data-ripple]').forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      const dx = rect.left + rect.width / 2 - x;
+      const dy = rect.top + rect.height / 2 - y;
+      const distance = Math.hypot(dx, dy) || 1;
+      const power = Math.exp(-distance / 900);
+      const letter = el.dataset.ripple === 'letter';
+      const reach = (letter ? 26 : 7) * power;
+      const away = `translate(${(dx / distance) * reach * 0.6}px, ${(dy / distance) * reach * 0.6 - reach * 0.6}px)`;
+      const back = `translate(${(-dx / distance) * reach * 0.2}px, ${reach * 0.22}px)`;
+      const flash = letter && power > 0.3 ? { color: amber } : {};
+      el.animate(
+        [{ transform: 'none' }, { transform: away, ...flash, offset: 0.24 }, { transform: back, offset: 0.58 }, { transform: 'none' }],
+        { duration: 720, delay: (distance / WAVE_SPEED) * 1000, easing: 'ease-out' }
+      );
+    });
+  }, []);
+
+  // One wave from the caret after the intro, so visitors discover the background reacts
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const caret = sectionRef.current?.querySelector('[data-wave-origin]')?.getBoundingClientRect();
+      if (caret && window.scrollY < 80) startWave(caret.left, caret.top);
+    }, 1900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       id="hero"
       className="relative flex min-h-[100svh] items-center overflow-hidden px-4 pb-16 pt-28 sm:px-6 lg:px-8"
     >
-      <Backdrop />
+      <Backdrop onWave={ripple} />
 
       <div className="container-max relative z-10 grid w-full items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <div>
-          <p className="fade-up mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-3 py-1 font-mono text-[11px] text-muted backdrop-blur" style={{ ['--d' as string]: '0ms' }}>
-            <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
+          <p className="fade-up mb-5 text-lg text-muted" style={{ ['--d' as string]: '0ms' }}>
             Hello, I&apos;m
           </p>
 
@@ -154,6 +186,7 @@ function Hero() {
             className="text-5xl font-semibold tracking-[-0.04em] text-fg sm:text-7xl lg:text-8xl"
             delay={80}
             stagger={90}
+            ripple
           />
 
           <MaskedReveal
@@ -206,9 +239,9 @@ function Hero() {
             </Magnetic>
           </div>
 
-          <p className="fade-up mt-8 hidden items-center gap-2 font-mono text-[11px] text-gray-500 sm:flex" style={{ ['--d' as string]: '850ms' }}>
-            Press <span className="kbd">⌘</span>
-            <span className="kbd">K</span> or <span className="kbd">/</span> to navigate
+          <p className="fade-up mt-8 hidden items-center gap-2 font-mono text-xs text-muted sm:flex" style={{ ['--d' as string]: '850ms' }}>
+            Click anywhere to make waves, or press <span className="kbd">⌘</span>
+            <span className="kbd">K</span> to jump around
           </p>
         </div>
 

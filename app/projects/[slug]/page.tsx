@@ -53,7 +53,7 @@ function Figure({ image, priority = false }: { image: CaseStudyImage; priority?:
         />
       </div>
       {image.caption && (
-        <figcaption className="mt-3 text-sm text-center text-gray-500 dark:text-gray-400">
+        <figcaption className="mt-3 text-sm text-center text-muted dark:text-gray-400">
           {image.caption}
         </figcaption>
       )}
@@ -79,7 +79,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       <div className="max-w-4xl mx-auto">
         <Link
           href="/#projects"
-          className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
         >
           <span aria-hidden>&larr;</span> All projects
         </Link>
@@ -107,7 +107,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                 key={label}
                 className="p-4 rounded-lg bg-surface border border-line"
               >
-                <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted dark:text-gray-400">
                   {label}
                 </dt>
                 <dd className="mt-1 font-medium text-gray-900 dark:text-white">{value}</dd>
@@ -206,7 +206,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                     />
                   )}
                 </div>
-                <figcaption className="mt-3 text-sm text-center text-gray-500 dark:text-gray-400">
+                <figcaption className="mt-3 text-sm text-center text-muted dark:text-gray-400">
                   {study.video.caption}
                   {study.video.youtubeId && (
                     <>
@@ -288,7 +288,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
             className="group mt-20 flex items-center justify-between gap-4 p-6 rounded-2xl border border-line hover:border-primary-300 dark:hover:border-primary-800 hover:shadow-lg transition-all"
           >
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Next case study</p>
+              <p className="text-sm text-muted dark:text-gray-400">Next case study</p>
               <p className="text-xl font-semibold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                 {nextStudy.title}
               </p>

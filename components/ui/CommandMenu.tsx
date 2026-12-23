@@ -264,7 +264,7 @@ export default function CommandMenu() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Type a command or search…"
-                className="h-12 flex-1 bg-transparent text-sm text-fg placeholder:text-gray-500 outline-none"
+                className="h-12 flex-1 bg-transparent text-sm text-fg placeholder:text-muted outline-none"
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="command-list"
@@ -282,7 +282,7 @@ export default function CommandMenu() {
                 const selected = i === active;
                 return (
                   <div key={c.id}>
-                    {header && <p className="px-3 pb-1.5 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-gray-500">{header}</p>}
+                    {header && <p className="px-3 pb-1.5 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">{header}</p>}
                     <div
                       id={`cmd-${c.id}`}
                       role="option"
@@ -305,7 +305,7 @@ export default function CommandMenu() {
                         {c.icon}
                       </span>
                       <span className="relative flex-1 truncate">{c.label}</span>
-                      {c.hint && <span className="relative hidden font-mono text-[11px] text-gray-500 sm:inline">{c.hint}</span>}
+                      {c.hint && <span className="relative hidden font-mono text-[11px] text-muted sm:inline">{c.hint}</span>}
                       {selected && <ArrowRight className="relative h-3.5 w-3.5 text-muted" aria-hidden />}
                     </div>
                   </div>
@@ -313,7 +313,7 @@ export default function CommandMenu() {
               })}
             </div>
 
-            <div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[11px] text-gray-500">
+            <div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[11px] text-muted">
               <span className="flex items-center gap-1.5">
                 <span className="kbd">↑</span>
                 <span className="kbd">↓</span> to move

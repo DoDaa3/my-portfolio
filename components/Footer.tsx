@@ -1,3 +1,4 @@
+import SessionTime from '@/components/ui/SessionTime';
 import { GithubIcon, LinkedinIcon, XIcon } from '@/components/ui/BrandIcons';
 import { profile } from '@/lib/profile';
 
@@ -13,14 +14,12 @@ function Footer() {
   return (
     <footer className="border-t border-line">
       {/* Extra bottom padding keeps the social icons clear of the floating "Ask my AI" button */}
-      <div className="mx-auto max-w-6xl px-4 pb-28 pt-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[76rem] px-4 pb-28 pt-10 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
           <div className="text-center sm:text-left">
             <p className="text-sm text-muted">&copy; {currentYear} Omar Amine. All rights reserved.</p>
-            <p className="mt-1 font-mono text-[11px] text-gray-500">
-              Built with Next.js, TypeScript &amp; Tailwind CSS · press <span className="kbd">⌘</span>
-              <span className="kbd ml-0.5">K</span> to navigate
-            </p>
+            <p className="mt-1 text-sm text-muted">Built with Next.js, TypeScript &amp; Tailwind CSS.</p>
+            <SessionTime />
           </div>
 
           <div className="flex items-center gap-2">

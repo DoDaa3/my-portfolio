@@ -402,14 +402,14 @@ export default function ChatWidget() {
               type="submit"
               disabled={!input.trim() || streaming}
               aria-label="Send"
-              className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-primary-600 text-white hover:bg-primary-700 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 transition-colors"
+              className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-primary-600 text-white hover:bg-primary-700 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-muted transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </button>
           </div>
-          <p className="mt-2 text-[11px] text-center text-gray-400 dark:text-gray-500">
+          <p className="mt-2 text-[11px] text-center text-gray-400 dark:text-muted">
             AI can make mistakes. For anything important, email{' '}
             <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-2 hover:text-primary-500">Omar</a>.
           </p>

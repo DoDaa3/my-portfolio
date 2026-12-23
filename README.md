@@ -11,7 +11,7 @@ My personal portfolio: projects, in-depth case studies, work experience, a downl
 - **Projects and case studies:** each project links to a case study page (`/projects/[slug]`) covering the problem, my role, key decisions, the hardest challenge, a gallery and a demo video.
 - **"Ask my AI" chat:** a Google Gemini assistant grounded only in the site's own data. It knows which page you're on, and it falls back to a second model when the first hits its quota.
 - **Contact form:** sends me a styled HTML email through Nodemailer and Gmail.
-- **Design:** a dark-first "developer IDE" look with a light mode toggle (remembered per visitor, no flash on load), a ⌘K / `/` command menu, a cursor-reactive hero grid, spotlight cards, a scroll-linked experience timeline and count-up stats. Animations use Motion, stay on GPU-friendly properties and switch off for visitors who prefer reduced motion.
+- **Design:** navy and cobalt with one amber accent, in dark and light (remembered per visitor, no flash on load), plus a ⌘K / `/` command menu. Every section is a developer tool showing real data: a hero of code characters that ripples when you click it, a portrait typeset in code that compiles into the photo, experience as a git graph, skills as a bundle report you can tree-shake per project, screenshots that recompile as you scroll, recommendations as code review comments, and a contact form written as a function call. Everything respects reduced motion.
 - **SEO:** metadata, Open Graph image, `sitemap.xml` and `robots.txt`.
 - **Performance:**
   - The home page uses Incremental Static Regeneration (ISR); case study pages are generated statically.
@@ -46,7 +46,7 @@ app/
   api/health/            Health check (database status)
   sitemap.ts, robots.ts  SEO
 components/              UI sections (Hero, Projects, Experience, Skills, ChatWidget...)
-components/ui/           Reusable pieces: SpotlightCard, MaskedReveal, Magnetic, TiltFrame, CountUp, CommandMenu
+components/ui/           Reusable pieces: CodeField (hero characters), GlyphImage (image to code), MaskedReveal, CommandMenu
 lib/
   profile.ts             Bio, experience, skills, testimonials
   projectData.ts         Project cards (also the database seed and fallback)

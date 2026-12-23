@@ -7,12 +7,13 @@ import Testimonials from '@/components/Testimonials';
 import Contact from '@/components/Contact';
 import { getProjects } from '@/lib/projects';
 import { getCaseStudySlug } from '@/lib/caseStudies';
+import { orderProjects } from '@/lib/projectOrder';
 
 // Rebuild the page with fresh projects from the database at most once an hour
 export const revalidate = 3600;
 
 export default async function Home() {
-  const projects = (await getProjects()).map((project) => ({
+  const projects = orderProjects(await getProjects()).map((project) => ({
     ...project,
     caseStudySlug: getCaseStudySlug(project.title),
   }));
@@ -20,9 +21,9 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <About />
+      <About projects={projects} />
       <Experience />
-      <Skills />
+      <Skills projectTitles={projects.map((p) => p.title)} />
       <Projects projects={projects} />
       <Testimonials />
       <Contact />
