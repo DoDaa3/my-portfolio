@@ -18,7 +18,12 @@ const TONES: Record<string, string> = {
 
 const categories = [...new Set(skillModules.map((m) => m.category))];
 // Where a long name may break when its tile is narrow (soft hyphens, invisible otherwise)
-const breakable = (name: string) => name.replace('Accessibility', 'Accessi\u00ADbility').replace('payments', 'pay\u00ADments');
+const breakable = (name: string) =>
+  name
+    .replace('Accessibility', 'Accessi\u00ADbility')
+    .replace('payments', 'pay\u00ADments')
+    .replace('Recharts', 'Re\u00ADcharts')
+    .replace('Workers', 'Work\u00ADers');
 // Rarely used tools still need a readable tile
 const weight = (uses: number) => uses + 0.9;
 
@@ -143,7 +148,7 @@ function Skills({ projectTitles }: { projectTitles: string[] }) {
           ))}
         </div>
 
-        <div ref={boxRef} onPointerLeave={() => setFocus(null)} className={`relative h-[920px] overflow-hidden sm:h-[620px] ${falling ? 'tree-shaking' : ''}`}>
+        <div ref={boxRef} onPointerLeave={() => setFocus(null)} className={`relative h-[1080px] overflow-hidden sm:h-[620px] ${falling ? 'tree-shaking' : ''}`}>
           {categories.map((name) => {
             const box = layout.labels.get(name);
             return (

@@ -45,8 +45,8 @@ export const experiences: ExperienceItem[] = [
     location: 'Casablanca, Morocco · Remote',
     current: true,
     description:
-      'Leading the frontend redevelopment of UMMATY\'s official website. Rebuilding the UI with ReactJS and Tailwind CSS for a cleaner, modern design. Improving layout structure, responsiveness, and accessibility while implementing reusable components for easier future updates.',
-    skills: ['React.js', 'Tailwind CSS', 'JavaScript', 'Figma', 'Vercel', 'Git'],
+      'Leading the frontend redevelopment of UMMATY\'s official website. Rebuilding the UI with React, TypeScript and Tailwind CSS for a cleaner, modern design. The site runs on Astro and Cloudflare, with EmDash as its CMS. Improving layout structure, responsiveness, and accessibility while implementing reusable components for easier future updates.',
+    skills: ['React.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Astro', 'EmDash CMS', 'Cloudflare', 'React Router', 'PDF.js', 'Figma', 'Vercel', 'Git'],
   },
   {
     role: 'Frontend Developer',
@@ -104,13 +104,17 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { name: 'React.js' },
       { name: 'Next.js' },
+      { name: 'Astro' },
       { name: 'TypeScript' },
       { name: 'JavaScript' },
       { name: 'React Query' },
+      { name: 'React Router' },
       { name: 'HTML5' },
       { name: 'CSS3' },
       { name: 'Tailwind CSS' },
       { name: 'Fabric.js' },
+      { name: 'Recharts' },
+      { name: 'PDF.js' },
     ],
   },
   {
@@ -127,6 +131,8 @@ export const skillCategories: SkillCategory[] = [
       { name: 'AWS S3' },
       { name: 'Paddle (payments)' },
       { name: 'Resend (email)' },
+      { name: 'MCP servers' },
+      { name: 'Workers AI' },
     ],
   },
   {
@@ -146,9 +152,14 @@ export const skillCategories: SkillCategory[] = [
       { name: 'Git' },
       { name: 'GitHub' },
       { name: 'Vercel' },
+      { name: 'Cloudflare' },
       { name: 'Cloudflare Workers' },
+      { name: 'Turnstile' },
+      { name: 'OpenNext' },
+      { name: 'EmDash CMS' },
       { name: 'Vitest' },
       { name: 'SSR / SEO' },
+      { name: 'i18n' },
     ],
   },
 ];
