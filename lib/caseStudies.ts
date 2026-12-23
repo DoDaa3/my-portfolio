@@ -144,10 +144,10 @@ test('core logic', () => {
 onError((error) => emailMe(error));`,
     },
     challenge: {
-      title: 'Sign-in links that sent people back to the login page',
+      title: 'Getting users',
       body: [
-        'New users clicked the confirmation link in their email and landed on the login page again. The cause was the PKCE flow: the link only worked in the same browser that requested it, which often isn’t the case when people open email on another device or app.',
-        'I rebuilt the email links on token hashes so they work in any browser, and moved sign-in emails to the product’s own domain. Along the way I also fixed pages loading twice and white flashes on phones, and kept the app under Cloudflare’s 3 MB free-plan Worker limit while adding image generation.',
+        'Building the product wasn’t the hardest part. The website can look great and work perfectly, but that doesn’t mean people will know it exists, or use it.',
+        'Getting it in front of the right people is a separate job from writing the code, and a harder one. It’s also the problem behind Liftlisted itself: finding out if people want something before you build it.',
       ],
     },
     gallery: [
