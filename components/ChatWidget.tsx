@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { useReducedMotion } from 'motion/react';
 import { OPEN_CHAT_EVENT } from '@/lib/events';
+import { randomChar } from '@/lib/glyphs';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -79,7 +81,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   });
 }
 
-function FormattedText({ text }: { text: string }) {
+function FormattedText({ text, tail }: { text: string; tail?: ReactNode }) {
   const blocks = text.trim().split(/\n{2,}/);
   return (
     <>
@@ -87,9 +89,12 @@ function FormattedText({ text }: { text: string }) {
         const lines = block.split('\n');
         if (lines.every((l) => /^\s*[-*•]\s+/.test(l))) {
           return (
-            <ul key={b} className="list-disc pl-5 space-y-1 [&:not(:first-child)]:mt-2">
+            <ul key={b} className="list-disc pl-5 space-y-1 marker:text-signal-ink [&:not(:first-child)]:mt-2">
               {lines.map((l, i) => (
-                <li key={i}>{renderInline(l.replace(/^\s*[-*•]\s+/, ''), `${b}-${i}`)}</li>
+                <li key={i}>
+                  {renderInline(l.replace(/^\s*[-*•]\s+/, ''), `${b}-${i}`)}
+                  {b === blocks.length - 1 && i === lines.length - 1 && tail}
+                </li>
               ))}
             </ul>
           );
@@ -102,6 +107,7 @@ function FormattedText({ text }: { text: string }) {
                 {renderInline(l.replace(/^\s*[-*•]\s+/, '• '), `${b}-${i}`)}
               </span>
             ))}
+            {b === blocks.length - 1 && tail}
           </p>
         );
       })}
@@ -109,25 +115,30 @@ function FormattedText({ text }: { text: string }) {
   );
 }
 
-function Avatar({ size = 32 }: { size?: number }) {
-  return (
-    <Image
-      src="/images/profile.png"
-      alt=""
-      width={size}
-      height={size}
-      className="rounded-full object-cover object-[center_20%] shrink-0"
-      style={{ width: size, height: size }}
-    />
-  );
-}
+const Prompt = ({ className = 'text-signal-ink' }: { className?: string }) => (
+  <span className={`shrink-0 font-mono ${className}`} aria-hidden>
+    ❯
+  </span>
+);
 
-function SparkleIcon({ className }: { className?: string }) {
+const Caret = () => <span className="caret ml-0.5 inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-signal" aria-hidden />;
+
+/** Characters that keep changing until the answer replaces them, like the code in the hero */
+function Unsettled({ length }: { length: number }) {
+  const reduced = useReducedMotion();
+  const [glyphs, setGlyphs] = useState('');
+  useEffect(() => {
+    if (reduced) return;
+    const shuffle = () => setGlyphs(Array.from({ length }, randomChar).join(''));
+    shuffle();
+    const timer = setInterval(shuffle, 70);
+    return () => clearInterval(timer);
+  }, [length, reduced]);
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5z" />
-      <path d="M19 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z" opacity=".7" />
-    </svg>
+    <span aria-hidden>
+      <span className="font-mono text-primary-600 dark:text-primary-400">{glyphs}</span>
+      <Caret />
+    </span>
   );
 }
 
@@ -257,9 +268,6 @@ export default function ChatWidget() {
     }
   };
 
-  const last = messages[messages.length - 1];
-  const waitingForFirstToken = streaming && last?.role === 'assistant' && last.content === '';
-
   return (
     <>
       {/* Launcher */}
@@ -270,14 +278,12 @@ export default function ChatWidget() {
         aria-label="Ask my AI about Omar"
         aria-expanded={open}
         aria-controls="ask-ai-panel"
-        className={`fixed z-40 bottom-5 right-5 sm:bottom-6 sm:right-6 group glass flex items-center gap-2 h-12 pl-4 pr-5 rounded-full text-fg font-medium shadow-xl shadow-black/10 dark:shadow-black/40 hover:border-primary-500/40 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-400/50 ${
+        className={`fixed z-40 bottom-5 right-5 sm:bottom-6 sm:right-6 group glass flex items-center gap-2 h-12 pl-4 pr-5 rounded-full text-fg font-medium shadow-xl shadow-black/10 dark:shadow-black/40 hover:border-signal/60 hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-400/50 ${
           open ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'
         }`}
       >
-        <span className="relative flex items-center justify-center">
-          <SparkleIcon className="w-5 h-5 text-primary-500 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" />
-        </span>
-        <span className="text-sm">Ask my AI</span>
+        <Prompt className="text-signal-ink transition-transform duration-300 group-hover:translate-x-0.5" />
+        <span className="font-mono text-sm">Ask my AI</span>
       </button>
 
       {/* Panel */}
@@ -292,10 +298,7 @@ export default function ChatWidget() {
       >
         {/* Header */}
         <div className="relative flex items-center gap-3 px-4 py-3.5 border-b border-line bg-surface-2/60 text-fg">
-          <div className="relative">
-            <Avatar size={40} />
-            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-400 ring-2 ring-surface" aria-hidden />
-          </div>
+          <Image src="/images/profile.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg object-cover object-[center_20%]" />
           <div className="flex-1 min-w-0">
             <p className="font-semibold leading-tight">Ask about Omar</p>
             <p className="font-mono text-[11px] text-muted truncate">Answers from my portfolio</p>
@@ -326,69 +329,58 @@ export default function ChatWidget() {
         </div>
 
         {/* Messages */}
-        <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-canvas/40" aria-live="polite">
-          {/* Welcome */}
-          <div className="flex gap-2.5 items-end">
-            <Avatar size={28} />
-            <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-surface-2 border border-line px-4 py-3 text-sm text-gray-700 dark:text-gray-200 shadow-sm">
-              Hi! 👋 I’m Omar’s AI assistant. Ask me anything about his experience, projects or skills.
-            </div>
-          </div>
+        <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-5 text-sm leading-relaxed text-fg" aria-live="polite">
+          <p>I’m Omar’s AI assistant. Ask me anything about his experience, projects or skills.</p>
 
           {messages.length === 0 && (
-            <div className="pl-[38px] flex flex-wrap gap-2">
+            <ul className="mt-5 border-t border-line">
               {suggestions.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => send(s)}
-                  className="text-left text-xs font-medium px-3 py-2 rounded-xl border border-primary-200 dark:border-primary-800/60 bg-primary-50/70 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/40 hover:border-primary-300 transition-colors"
-                >
-                  {s}
-                </button>
+                <li key={s} className="border-b border-line">
+                  <button
+                    type="button"
+                    onClick={() => send(s)}
+                    className="group -mx-4 flex w-[calc(100%+2rem)] gap-2.5 px-4 py-3 text-left font-mono text-[13px] transition-colors hover:bg-surface-2/70 focus-visible:bg-surface-2/70"
+                  >
+                    <Prompt className="text-muted transition-colors group-hover:text-signal-ink group-focus-visible:text-signal-ink" />
+                    {s}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
 
-          {messages.map((m, i) =>
-            m.role === 'user' ? (
-              <div key={i} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary-600 text-white px-4 py-2.5 text-sm whitespace-pre-wrap break-words shadow-sm">
-                  {m.content}
+          {messages.map((m, i) => {
+            if (m.role === 'user') {
+              return (
+                <div key={i} className="-mx-4 mt-6 flex gap-2.5 bg-surface-2/70 px-4 py-2.5 font-mono text-[13px]">
+                  <Prompt />
+                  <p className="min-w-0 whitespace-pre-wrap break-words">
+                    <span className="sr-only">You: </span>
+                    {m.content}
+                  </p>
                 </div>
+              );
+            }
+            const arriving = streaming && i === messages.length - 1;
+            return (
+              <div key={i} className={`mt-4 break-words ${m.error ? 'text-red-700 dark:text-red-300' : ''}`}>
+                {m.content === '' && arriving ? (
+                  <span role="status">
+                    <span className="sr-only">Writing an answer</span>
+                    <Unsettled length={22} />
+                  </span>
+                ) : (
+                  <FormattedText text={m.content} tail={arriving ? <Unsettled length={5} /> : undefined} />
+                )}
               </div>
-            ) : (
-              <div key={i} className="flex gap-2.5 items-end">
-                <Avatar size={28} />
-                <div
-                  className={`max-w-[85%] rounded-2xl rounded-bl-md px-4 py-3 text-sm leading-relaxed shadow-sm break-words ${
-                    m.error
-                      ? 'bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/40 text-red-700 dark:text-red-300'
-                      : 'bg-surface-2 border border-line text-gray-700 dark:text-gray-200'
-                  }`}
-                >
-                  {m.content === '' && waitingForFirstToken && i === messages.length - 1 ? (
-                    <span className="flex gap-1 py-1" aria-label="Typing">
-                      {[0, 1, 2].map((d) => (
-                        <span
-                          key={d}
-                          className="w-2 h-2 rounded-full bg-gray-400 dark:bg-gray-500 animate-bounce"
-                          style={{ animationDelay: `${d * 150}ms` }}
-                        />
-                      ))}
-                    </span>
-                  ) : (
-                    <FormattedText text={m.content} />
-                  )}
-                </div>
-              </div>
-            )
-          )}
+            );
+          })}
         </div>
 
         {/* Input */}
         <form onSubmit={onSubmit} className="border-t border-line bg-surface/80 px-3 pt-3 pb-2">
-          <div className="flex items-end gap-2 rounded-2xl border border-line-strong bg-surface-2/60 focus-within:border-primary-400 focus-within:ring-4 focus-within:ring-primary-500/10 transition-all pl-4 pr-1.5 py-1.5">
+          <div className="flex items-start gap-2 rounded-xl border border-line-strong bg-canvas/60 focus-within:border-signal focus-within:ring-4 focus-within:ring-signal/15 transition-all pl-3.5 pr-1.5 py-1.5">
+            <Prompt className="py-2 leading-6 text-signal-ink sm:leading-5" />
             <label htmlFor="ask-ai-input" className="sr-only">Your question</label>
             <textarea
               id="ask-ai-input"
@@ -398,23 +390,23 @@ export default function ChatWidget() {
               maxLength={MAX_LENGTH}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Ask about Omar’s experience…"
-              className="flex-1 resize-none bg-transparent py-2 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 outline-none max-h-28"
+              placeholder="Type your question…"
+              className="flex-1 resize-none bg-transparent py-2 font-mono text-base sm:text-[13px] sm:leading-5 text-fg placeholder:text-muted caret-signal outline-none max-h-28"
             />
             <button
               type="submit"
               disabled={!input.trim() || streaming}
               aria-label="Send"
-              className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-primary-600 text-white hover:bg-primary-700 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-muted transition-colors"
+              className="w-9 h-9 shrink-0 self-end rounded-lg flex items-center justify-center bg-signal text-midnight hover:brightness-110 disabled:bg-surface-2 disabled:text-muted disabled:brightness-100 transition-[color,background-color,filter]"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </button>
           </div>
-          <p className="mt-2 text-[11px] text-center text-gray-400 dark:text-muted">
+          <p className="mt-2 text-[11px] text-center text-muted">
             AI can make mistakes. For anything important, email{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-2 hover:text-primary-500">Omar</a>.
+            <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-2 hover:text-fg">Omar</a>.
           </p>
         </form>
       </div>
