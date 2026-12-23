@@ -1,96 +1,106 @@
 'use client';
 
-import { useRef, useState, type PointerEvent } from 'react';
+import { useRef, useState } from 'react';
 import { useInView } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import { CHARSET } from '@/lib/glyphs';
 import { profile } from '@/lib/profile';
 import type { ContributionDay } from '@/lib/github';
 
-const ROWS = 10;
+/** From a quiet day to a very busy one: darker in the light theme, brighter in the dark one */
+const LEVELS = [
+  { from: 0, fill: 'border border-line bg-surface' },
+  { from: 1, fill: 'bg-primary-200 dark:bg-primary-900' },
+  { from: 5, fill: 'bg-primary-400 dark:bg-primary-700' },
+  { from: 10, fill: 'bg-primary-600 dark:bg-primary-500' },
+  { from: 20, fill: 'bg-primary-900 dark:bg-primary-200' },
+];
+const fillOf = (count: number) => LEVELS.findLast((level) => count >= level.from)!.fill;
 
-const nameOf = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const plural = (n: number) => `${n} contribution${n === 1 ? '' : 's'}`;
+const at = (date: string) => new Date(`${date}T00:00:00Z`);
+const format = (date: string, options: Intl.DateTimeFormatOptions) => at(date).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
 
-/** The same day always gets the same characters, on the server and in the browser */
-function column(day: ContributionDay, index: number, perChar: number) {
-  if (!day.count) return '·';
-  return Array.from({ length: Math.ceil(day.count / perChar) }, (_, row) => {
-    const mix = Math.imul(index * 31 + row * 7 + day.count, 2654435761) >>> 9;
-    return CHARSET[mix % CHARSET.length];
-  }).join('\n');
-}
-
-/** The last weeks on GitHub as a skyline of code: one column per day, taller on busier days */
+/** The last weeks on GitHub as the calendar people know from there: one square per day, one column per week */
 export default function GithubActivity({ days }: { days: ContributionDay[] }) {
-  const chartRef = useRef<HTMLDivElement>(null);
-  const seen = useInView(chartRef, { once: true, amount: 0.4 });
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const seen = useInView(calendarRef, { once: true, amount: 0.3 });
   const [pointed, setPointed] = useState<number | null>(null);
 
   const total = days.reduce((sum, day) => sum + day.count, 0);
   const active = days.filter((day) => day.count > 0).length;
   const max = Math.max(...days.map((day) => day.count));
   const busiest = days.findIndex((day) => day.count === max);
-  const perChar = Math.max(1, Math.ceil(max / ROWS));
-  const selected = pointed ?? busiest;
+  const shown = days[pointed ?? busiest];
 
-  const point = (e: PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const i = Math.floor(((e.clientX - box.left) / box.width) * days.length);
-    setPointed(Math.min(days.length - 1, Math.max(0, i)));
-  };
+  // Weeks start on Sunday, like on GitHub
+  const offset = at(days[0].date).getUTCDay();
+  const weeks = Math.ceil((offset + days.length) / 7);
+  const months = Array.from({ length: weeks }, (_, week) => format(days[Math.max(0, week * 7 - offset)].date, { month: 'short' }));
 
   return (
     <section aria-labelledby="github-activity" className="section-padding !pt-0">
-      <div className="container-max">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <div>
-            <h3 id="github-activity" className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl" style={{ textWrap: 'balance' }}>
-              {total} contributions in the last {days.length} days
-            </h3>
-            <p className="mt-2 text-muted">Active on {active} of them. Counted from my public GitHub profile.</p>
-          </div>
-          <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+      <div className="container-max grid items-center gap-x-16 gap-y-10 md:grid-cols-[1fr_auto]">
+        <div>
+          <h3 id="github-activity" className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl" style={{ textWrap: 'balance' }}>
+            {total} GitHub contributions in the last {days.length} days
+          </h3>
+          <p className="mt-4 max-w-[46ch] text-muted">
+            Each square is one day. The stronger the blue, the more I did that day: commits, pull requests and reviews. I was active on {active} of the {days.length} days.
+          </p>
+          <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-6">
             See my GitHub
             <ArrowUpRight className="h-4 w-4" aria-hidden />
           </a>
         </div>
 
-        <div aria-hidden className="mt-10" style={{ containerType: 'inline-size' }}>
+        <div className="w-full md:w-auto">
           <div
-            ref={chartRef}
-            onPointerMove={point}
-            onPointerDown={point}
+            ref={calendarRef}
+            aria-hidden
             onPointerLeave={() => setPointed(null)}
-            className="grid cursor-crosshair touch-pan-y select-none items-end border-b border-line-strong pb-1 font-mono font-medium"
-            style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))`, fontSize: '2.6cqw', lineHeight: 1, minHeight: `${ROWS}em` }}
+            className="grid select-none gap-1.5 text-xs text-muted"
+            style={{ gridTemplateColumns: `2rem repeat(${weeks}, minmax(0, 2.5rem))` }}
           >
-            {days.map((day, i) => (
-              <span
-                key={day.date}
-                className={`flex h-full items-end justify-center whitespace-pre text-center ${
-                  i === selected ? 'bg-signal/10 text-signal-ink' : day.count ? 'text-primary-600 dark:text-primary-400' : 'text-muted/60'
-                }`}
-              >
-                <span
-                  className="block"
-                  style={{
-                    clipPath: seen ? 'inset(0)' : 'inset(100% 0 0 0)',
-                    transition: `clip-path 420ms steps(${Math.max(1, Math.ceil(day.count / perChar))}) ${i * 14}ms`,
-                  }}
-                >
-                  {column(day, i, perChar)}
+            {months.map((month, week) =>
+              month !== months[week - 1] ? (
+                <span key={month} style={{ gridRow: 1, gridColumn: week + 2 }}>
+                  {month}
                 </span>
+              ) : null,
+            )}
+            {['Mon', 'Wed', 'Fri'].map((name, i) => (
+              <span key={name} className="self-center" style={{ gridRow: i * 2 + 3, gridColumn: 1 }}>
+                {name}
               </span>
             ))}
+            {days.map((day, i) => {
+              const week = Math.floor((i + offset) / 7);
+              return (
+                <span
+                  key={day.date}
+                  data-day={day.date}
+                  onPointerEnter={() => setPointed(i)}
+                  onPointerDown={() => setPointed(i)}
+                  className={`aspect-square rounded-md outline-offset-2 transition-[opacity,transform] duration-300 ${i === busiest ? 'bg-signal' : fillOf(day.count)} ${
+                    i === pointed ? 'outline outline-2 outline-signal' : ''
+                  } ${seen ? '' : 'scale-50 opacity-0'}`}
+                  style={{ gridRow: ((i + offset) % 7) + 2, gridColumn: week + 2, transitionDelay: `${week * 45 + ((i + offset) % 7) * 20}ms` }}
+                />
+              );
+            })}
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-3 whitespace-nowrap font-mono text-xs text-muted sm:text-sm">
-            <span>{nameOf(days[0].date)}</span>
-            <span className="text-center text-fg">
-              {pointed === null && <span className="hidden sm:inline">Busiest: </span>}
-              {nameOf(days[selected].date)}, <span className="text-signal-ink">{plural(days[selected].count)}</span>
-            </span>
-            <span>{nameOf(days[days.length - 1].date)}</span>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pl-[2.375rem] text-sm">
+            <p className="text-fg" data-readout>
+              {shown === days[busiest] ? 'Busiest day: ' : ''}
+              {format(shown.date, { month: 'short', day: 'numeric' })}, <span className="font-medium text-signal-ink">{shown.count || 'no'} contribution{shown.count === 1 ? '' : 's'}</span>
+            </p>
+            <p aria-hidden className="flex items-center gap-1 text-xs text-muted">
+              <span className="mr-1">Less</span>
+              {LEVELS.map((level) => (
+                <span key={level.from} className={`h-3 w-3 rounded-sm ${level.fill}`} />
+              ))}
+              <span className="ml-1">More</span>
+            </p>
           </div>
         </div>
       </div>
