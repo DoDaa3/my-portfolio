@@ -306,7 +306,7 @@ export const Cause = ({ name, story }) => (
       'JWT',
     ],
     liveUrl: 'https://kanban-client-amber.vercel.app',
-    githubUrl: 'https://github.com/DoDaa3/todo-app',
+    githubUrl: 'https://github.com/DoDaa3/flowboard',
     cover: {
       src: '/images/projects/task-management.webp',
       alt: 'FlowBoard Kanban board with To Do, In Progress, In Review and Done columns',

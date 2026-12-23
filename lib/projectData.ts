@@ -33,7 +33,7 @@ export const fallbackProjects: Project[] = [
     image: '/images/projects/task-management.webp',
     techStack: ['React', 'TypeScript', 'Socket.io', 'Express', 'PostgreSQL', 'Prisma'],
     liveUrl: 'https://kanban-client-amber.vercel.app',
-    githubUrl: 'https://github.com/DoDaa3/todo-app',
+    githubUrl: 'https://github.com/DoDaa3/flowboard',
   },
   {
     _id: '2',
