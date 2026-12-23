@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { clarityEnabled, loadClarity, readConsent, saveConsent, track, type Consent } from '@/lib/clarity';
+import { loadClarity, readConsent, saveConsent, track, type Consent } from '@/lib/clarity';
 
 const OPEN_EVENT = 'portfolio:analytics-choice';
 
@@ -13,7 +13,6 @@ export default function AnalyticsConsent() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!clarityEnabled) return;
     const show = () => setOpen(true);
     window.addEventListener(OPEN_EVENT, show);
 
@@ -75,7 +74,6 @@ export default function AnalyticsConsent() {
 
 /** In the footer, so an answer can be changed at any time */
 export function AnalyticsChoiceButton() {
-  if (!clarityEnabled) return null;
   return (
     <button
       type="button"

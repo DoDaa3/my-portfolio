@@ -5,10 +5,7 @@ import { SITE_URL } from './site';
  * It is only loaded after a visitor says yes, and only on the live site.
  * The project ID is public (it is part of the script address), so it isn't a secret.
  */
-const PROJECT_ID = '';
-
-/** The question also shows in development, so it can be looked at before the ID exists */
-export const clarityEnabled = PROJECT_ID !== '' || process.env.NODE_ENV === 'development';
+const PROJECT_ID = 'zxct160rv2';
 
 const CONSENT_KEY = 'analytics-consent';
 export type Consent = 'granted' | 'denied';
@@ -30,11 +27,11 @@ export function readConsent(): Consent | null {
 }
 
 export function loadClarity() {
-  if (!PROJECT_ID || window.clarity || window.location.origin !== SITE_URL) return;
+  if (window.clarity || window.location.origin !== SITE_URL) return;
   // Calls made before the script arrives wait in a queue that Clarity reads
   const queue: ClarityCall = (...args) => void (queue.q ??= []).push(args);
   window.clarity = queue;
-  // Never shared with Microsoft's ads
+  // Yes to analytics, no to using the data for ads
   window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
   const script = document.createElement('script');
   script.async = true;
