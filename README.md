@@ -8,7 +8,7 @@ My personal portfolio: projects, in-depth case studies, work experience, a downl
 
 ## Features
 
-- **Projects and case studies:** each project links to a case study page (`/projects/[slug]`) covering the problem, my role, key decisions, the hardest challenge, a gallery and a demo video.
+- **Projects and case studies:** each project links to a case study page (`/projects/[slug]`) covering the problem, my role, key decisions, the hardest challenge, a gallery and a demo video. The decisions read like a debugging session: scrolling moves a breakpoint through a simplified version of the project's code.
 - **"Ask my AI" chat:** a Google Gemini assistant grounded only in the site's own data. It knows which page you're on, and it falls back to a second model when the first hits its quota.
 - **Contact form:** sends me a styled HTML email through Nodemailer and Gmail.
 - **Design:** navy and cobalt with one amber accent, in dark and light (remembered per visitor, no flash on load), plus a ⌘K / `/` command menu. Every section is a developer tool showing real data: a hero of code characters that ripples when you click it, a portrait typeset in code that compiles into the photo, experience as a git graph, skills as a bundle report you can tree-shake per project, screenshots that recompile as you scroll, recommendations as code review comments, and a contact form written as a function call. Everything respects reduced motion.

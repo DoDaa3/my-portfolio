@@ -59,22 +59,26 @@ export function glyphMatcher(family: string, cell: Cell): Matcher {
   for (let i = 0; i < ink.length; i++) ink[i] /= max[i % ZONES] || 1;
 
   const cache = new Map<number, string>();
+  const distances = new Float32Array(chars.length);
   const match: Matcher = (zones, seed) => {
     let key = 0;
     for (let z = 0; z < ZONES; z++) key = key * 16 + Math.round(Math.min(1, Math.max(0, zones[z])) * 15);
     let fits = cache.get(key);
     if (!fits) {
-      const ranked = chars
-        .map((char, c) => {
-          let distance = 0;
-          for (let z = 0; z < ZONES; z++) distance += (ink[c * ZONES + z] - zones[z]) ** 2;
-          return { char, distance: Math.sqrt(distance) };
-        })
-        .sort((x, y) => x.distance - y.distance);
-      fits = ranked
+      // Runs thousands of times per picture, so no sorting of the whole character set
+      let best = Infinity;
+      for (let c = 0; c < chars.length; c++) {
+        let sum = 0;
+        for (let z = 0; z < ZONES; z++) sum += (ink[c * ZONES + z] - zones[z]) ** 2;
+        distances[c] = Math.sqrt(sum);
+        if (distances[c] < best) best = distances[c];
+      }
+      const close: number[] = [];
+      for (let c = 0; c < chars.length; c++) if (distances[c] === best || distances[c] < best + 0.12) close.push(c);
+      close.sort((x, y) => distances[x] - distances[y]);
+      fits = close
         .slice(0, 6)
-        .filter((r) => r.distance < ranked[0].distance + 0.12)
-        .map((r) => r.char)
+        .map((c) => chars[c])
         .join('');
       cache.set(key, fits);
     }

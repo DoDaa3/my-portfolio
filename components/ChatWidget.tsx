@@ -133,7 +133,7 @@ function SparkleIcon({ className }: { className?: string }) {
 
 export default function ChatWidget() {
   const pathname = usePathname();
-  const suggestions = pathname.startsWith('/projects/') ? PROJECT_SUGGESTIONS : SUGGESTIONS;
+  const [suggestions, setSuggestions] = useState(SUGGESTIONS);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -147,6 +147,9 @@ export default function ChatWidget() {
     setOpen(false);
     launcherRef.current?.focus();
   }, []);
+
+  // After hydration: the prebuilt 404 page doesn't know which address it is shown for
+  useEffect(() => setSuggestions(pathname.startsWith('/projects/') ? PROJECT_SUGGESTIONS : SUGGESTIONS), [pathname]);
 
   // The hero card and the command menu open the chat through a window event
   useEffect(() => {

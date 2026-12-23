@@ -14,8 +14,8 @@ function Footer() {
   return (
     <footer className="border-t border-line">
       {/* Extra bottom padding keeps the social icons clear of the floating "Ask my AI" button */}
-      <div className="mx-auto max-w-[76rem] px-4 pb-28 pt-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
+      <div className="px-4 pb-28 pt-10 sm:px-6 lg:px-8">
+        <div className="container-max flex flex-col items-center justify-between gap-6 sm:flex-row">
           <div className="text-center sm:text-left">
             <p className="text-sm text-muted">&copy; {currentYear} Omar Amine. All rights reserved.</p>
             <p className="mt-1 text-sm text-muted">Built with Next.js, TypeScript &amp; Tailwind CSS.</p>

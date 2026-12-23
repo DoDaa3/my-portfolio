@@ -40,7 +40,10 @@ export interface CaseStudy {
   video?: CaseStudyVideo;
   overview: string[];
   features: string[];
-  decisions: { title: string; body: string }[];
+  /** `lines` is the part of `program` this decision is about (1-based, inclusive) */
+  decisions: { title: string; body: string; lines: [number, number] }[];
+  /** The project boiled down to one screen of simplified code, shown next to the decisions */
+  program: { file: string; code: string };
   challenge: { title: string; body: string[] };
   gallery: CaseStudyImage[];
   next: string[];
@@ -102,20 +105,44 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Run on the edge with Cloudflare Workers',
         body: 'The Next.js app runs on Cloudflare Workers through OpenNext, with automatic deploys from GitHub. Scheduled jobs handle onboarding emails and weekly summaries, and Cloudflare for SaaS gives customers their own custom domains.',
+        lines: [1, 5],
       },
       {
         title: 'Security and plan limits in the database',
         body: 'Supabase Postgres uses row-level security, and plan limits are enforced in the database rather than only in the UI, so they can’t be bypassed. Sign-in uses Google or a magic link, with Turnstile for bot protection.',
+        lines: [7, 9],
       },
       {
         title: 'Real billing and email',
         body: 'Subscriptions run through Paddle with webhooks keeping plans in sync. Transactional and sign-in emails are sent with Resend from the product’s own domain.',
+        lines: [11, 12],
       },
       {
         title: 'Tested before it ships',
         body: '339 automated tests (Vitest) cover the core logic, and production errors are emailed to me so problems surface quickly.',
+        lines: [14, 17],
       },
     ],
+    program: {
+      file: 'liftlisted.ts',
+      code: `export default worker(nextApp, {
+  runsOn: 'cloudflare-workers',
+  cron: [onboardingEmails, weeklyRecap],
+  customDomains: true,
+});
+
+db.waitlists
+  .rowLevelSecurity('owner only')
+  .limitBy((owner) => owner.plan);
+
+paddle.on('webhook', syncPlan);
+resend.from('liftlisted.com').send(email);
+
+test('core logic', () => {
+  expect(passing).toBe(339);
+});
+onError((error) => emailMe(error));`,
+    },
     challenge: {
       title: 'Sign-in links that sent people back to the login page',
       body: [
@@ -195,20 +222,46 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'One Socket.io room per board',
         body: 'Each open board joins its own room. When a task is created, edited or moved, the server broadcasts to that room only, so collaborators update instantly without unrelated users receiving traffic. A Redis adapter lets the real-time layer run across multiple server instances.',
+        lines: [1, 4],
       },
       {
         title: 'Task order lives on the server, inside a transaction',
         body: 'Every task has a position. Moving a card re-numbers the affected tasks in the old and new columns inside a single Prisma transaction, then the server sends the updated board to everyone. Clients never guess the final order; they all converge on the same state.',
+        lines: [6, 10],
       },
       {
         title: 'A relational model for relational data',
         body: 'Boards, columns, tasks, subtasks, labels, sprints, dependencies and memberships are deeply connected, so I used PostgreSQL with Prisma for typed queries and versioned migrations instead of a document store.',
+        lines: [12, 17],
       },
       {
         title: 'Validate everything at the edge of the API',
         body: 'Every Express route validates its input with Zod before touching the database, and both the client and the server are written in TypeScript, which caught a lot of mistakes before they reached production.',
+        lines: [19, 19],
       },
     ],
+    program: {
+      file: 'flowboard.ts',
+      code: `io.adapter(redis);
+io.on('connection', (socket) => {
+  socket.join(\`board:\${socket.boardId}\`);
+});
+
+await prisma.$transaction([
+  renumber(oldColumn),
+  renumber(newColumn),
+]);
+io.to(\`board:\${id}\`).emit('board', board);
+
+interface Task {
+  column: Column;
+  sprint?: Sprint;
+  subtasks: Subtask[];
+  blockedBy: Task[];
+}
+
+api.post('/tasks', zod(taskInput), save);`,
+    },
     challenge: {
       title: 'Keeping everyone in sync in real time',
       body: [
@@ -276,20 +329,45 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Stream the response instead of waiting for it',
         body: 'Long-form generations can take several seconds. The API route reads Gemini’s response as a stream and forwards each chunk to the browser through a ReadableStream, so text starts appearing almost immediately. If the model fails mid-way, the error is written into the stream so the UI never hangs.',
+        lines: [1, 6],
       },
       {
         title: 'Security enforced in the database',
         body: 'Generations are stored in Supabase with row-level security policies, so each user can only read and write their own rows. Even a bug in the UI can’t leak someone else’s content.',
+        lines: [8, 8],
       },
       {
         title: 'All AI calls behind one server route',
         body: 'The browser never talks to the AI provider directly. One route handler validates the input, builds the prompts and only accepts models from a server-side allowlist, which keeps the API key private and made switching providers far less painful.',
+        lines: [10, 14],
       },
       {
         title: 'Prompts as code',
         body: 'System and user prompts are built by small functions from the selected content type, tone, length and audience, so adding a new content type is a data change instead of a rewrite.',
+        lines: [16, 18],
       },
     ],
+    program: {
+      file: 'route.ts',
+      code: `async function* write(prompt) {
+  const chunks = gemini.stream(prompt);
+  for await (const chunk of chunks) {
+    yield chunk.text;
+  }
+}
+
+db.generations.policy('own rows only');
+
+export async function POST(request) {
+  const input = await validate(request);
+  assert(models.has(input.model));
+  return stream(write(toPrompt(input)));
+}
+
+const toPrompt = ({ type, ...options }) =>
+  prompts[type](options);
+// options: tone, length, audience`,
+    },
     challenge: {
       title: 'Taming third-party services',
       body: [
@@ -354,16 +432,38 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Build the editor instead of buying one',
         body: 'No existing editor library covered everything we needed (text, images, shapes, arrows, shadows and layers working together). Fabric.js handled a small part of the canvas work; everything else I built from scratch: the tools, the layer system, the controls and the way elements behave on the canvas.',
+        lines: [1, 7],
       },
       {
         title: 'Designing what I build',
         body: 'Being both a designer and a developer on the team meant I could design the editor’s interface in Figma and then implement it myself, so details didn’t get lost between design and code.',
+        lines: [9, 12],
       },
       {
         title: 'Fast pages with server-side rendering',
         body: 'The platform runs on Next.js, and server-side rendering kept pages quick to load and easy for search engines to index.',
+        lines: [14, 16],
       },
     ],
+    program: {
+      file: 'editor.tsx',
+      code: `const canvas = new fabric.Canvas(element);
+const tools = [text, image, shape, arrow];
+const layers = new LayerStack(canvas);
+
+layers.move(arrow).above(photo);
+layers.get(title).addShadow();
+post.image = canvas.export();
+
+const design = figma.draw('editor');
+export const Editor = () => (
+  <Toolbar design={design} tools={tools} />
+);
+
+export async function getServerSideProps() {
+  return { props: { posts: await feed() } };
+}`,
+    },
     challenge: {
       title: 'No library did everything',
       body: [
@@ -420,16 +520,39 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Booking built around both sides',
         body: 'A booking flow has two users with different needs: patients want to find a suitable doctor and a time quickly, and doctors need a clear view of their sessions. I built the booking screens to keep both journeys simple.',
+        lines: [1, 6],
       },
       {
         title: 'Video calls inside the product',
         body: 'I integrated the Amazon Chime SDK so consultations happen in the platform itself. Patients never have to install anything or share contact details to talk to a doctor.',
+        lines: [8, 11],
       },
       {
         title: 'A small team, owning the whole frontend',
         body: 'With one backend developer and me on the frontend, I owned every screen end to end, from Figma to production, and also contributed to authentication and S3 storage for secure uploads.',
+        lines: [13, 17],
       },
     ],
+    program: {
+      file: 'consultation.tsx',
+      code: `const doctor = await findDoctor(search);
+const booking = await book({
+  patient,
+  doctor,
+  time,
+});
+
+const meeting = await api.meeting(booking);
+const call = new ChimeSession(meeting);
+call.join(patient, doctor);
+// in the browser, nothing to install
+
+const team = {
+  frontend: ['omar'],
+  backend: ['one developer'],
+};
+await s3.upload(image, { private: true });`,
+    },
     challenge: {
       title: 'Integrating the video calls',
       body: [

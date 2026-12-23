@@ -1,16 +1,25 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowRight } from 'lucide-react';
 import { caseStudies, getCaseStudy, type CaseStudyImage } from '@/lib/caseStudies';
 import { orderProjects } from '@/lib/projectOrder';
 import { OG_IMAGE, SITE_NAME } from '@/lib/site';
 import YouTubeSegment from '@/components/YouTubeSegment';
+import CaseHero from '@/components/case-study/CaseHero';
+import FeatureRun from '@/components/case-study/FeatureRun';
+import Walkthrough from '@/components/case-study/Walkthrough';
+import CodeField from '@/components/ui/CodeField';
+import GlyphImage from '@/components/ui/GlyphImage';
+import Reveal from '@/components/ui/Reveal';
+import SectionHeading from '@/components/ui/SectionHeading';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
+
+const COVER_CELL = { w: 8, h: 14, font: 12 };
+const SHOT_CELL = { w: 7, h: 12, font: 10.5 };
 
 export const dynamicParams = false;
 
@@ -39,32 +48,37 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function Figure({ image, priority = false }: { image: CaseStudyImage; priority?: boolean }) {
+/** A screenshot that compiles out of its own characters when it scrolls into view */
+function Shot({ image }: { image: CaseStudyImage }) {
+  // The caption stays next to the image, whatever its width
+  const [width, columns] = image.portrait
+    ? ['max-w-sm', 'lg:grid-cols-[24rem_15rem]']
+    : image.narrow
+      ? ['max-w-2xl', 'lg:grid-cols-[42rem_15rem]']
+      : ['max-w-5xl', 'lg:grid-cols-[1fr_15rem]'];
+  const file = image.src.split('/').pop();
   return (
-    <figure className={image.portrait ? 'max-w-sm mx-auto' : image.narrow ? 'max-w-xl mx-auto' : undefined}>
-      <div className="overflow-hidden rounded-xl border border-line shadow-lg">
-        <Image
+    <figure className={`grid gap-x-10 gap-y-4 lg:items-end ${columns}`}>
+      <div className={`w-full ${width}`} style={{ aspectRatio: `${image.width} / ${image.height}` }}>
+        <GlyphImage
           src={image.src}
           alt={image.alt}
-          width={image.width}
-          height={image.height}
-          sizes={image.portrait ? '384px' : image.narrow ? '(min-width: 640px) 576px, 100vw' : '(min-width: 1024px) 896px, 100vw'}
-          priority={priority}
-          className="w-full h-auto"
+          sizes={image.portrait ? '384px' : image.narrow ? '(min-width: 720px) 672px, 100vw' : '(min-width: 1080px) 940px, 100vw'}
+          look="screen"
+          cell={SHOT_CELL}
+          start="picture"
+          compileOnView
+          lens={0}
+          className="h-full w-full rounded-lg bg-[#0b1636] shadow-xl shadow-midnight/20 ring-1 ring-line-strong"
         />
       </div>
-      {image.caption && (
-        <figcaption className="mt-3 text-sm text-center text-muted dark:text-gray-400">
-          {image.caption}
-        </figcaption>
-      )}
+      <figcaption className="max-w-[52ch] border-t border-line pt-3 text-muted">
+        <span aria-hidden className="mb-1 block truncate font-mono text-xs text-fg">
+          {file}
+        </span>
+        {image.caption}
+      </figcaption>
     </figure>
-  );
-}
-
-function SectionHeading({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-6 text-gray-900 dark:text-white">{children}</h2>
   );
 }
 
@@ -74,232 +88,177 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
   const ordered = orderProjects(caseStudies);
   const nextStudy = ordered[(ordered.indexOf(study) + 1) % ordered.length];
+  const shipped = study.nextHeading === 'Outcome';
 
   return (
-    <article className="pt-28 pb-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto">
-        <Link
-          href="/#projects"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-        >
-          <span aria-hidden>&larr;</span> All projects
-        </Link>
+    <article>
+      <CaseHero
+        slug={study.slug}
+        title={study.title}
+        tagline={study.tagline}
+        meta={study.meta}
+        stack={study.stack}
+        liveUrl={study.liveUrl}
+        githubUrl={study.githubUrl}
+      />
 
-        {/* Header */}
-        <header className="mt-8 mb-10">
-          <p className="text-primary-600 dark:text-primary-400 font-medium tracking-wider uppercase text-sm mb-3">
-            Case study
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight mb-4 text-gray-900 dark:text-white">{study.title}</h1>
-          <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 leading-relaxed max-w-3xl">
-            {study.tagline}
-          </p>
-
-          <dl className={`grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 ${study.meta.team ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
-            {[
-              ['Role', study.meta.role],
-              ['Timeline', study.meta.timeline],
-              ['Type', study.meta.type],
-              ['Team', study.meta.team],
-            ]
-              .filter((item): item is [string, string] => Boolean(item[1]))
-              .map(([label, value]) => (
-              <div
-                key={label}
-                className="p-4 rounded-lg bg-surface border border-line"
-              >
-                <dt className="text-xs font-semibold uppercase tracking-wider text-muted dark:text-gray-400">
-                  {label}
-                </dt>
-                <dd className="mt-1 font-medium text-gray-900 dark:text-white">{value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="flex flex-wrap gap-3 mt-6">
-            {study.liveUrl && (
-              <a
-                href={study.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-              >
-                Live demo &#8599;
-              </a>
-            )}
-            {study.githubUrl && (
-              <a
-                href={study.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost"
-              >
-                Source on GitHub
-              </a>
-            )}
+      {study.cover && (
+        <figure className="px-4 sm:px-6 lg:px-8">
+          <div className="container-max" style={{ aspectRatio: `${study.cover.width} / ${study.cover.height}` }}>
+            <GlyphImage
+              src={study.cover.src}
+              alt={study.cover.alt}
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              look="screen"
+              cell={COVER_CELL}
+              start="picture"
+              compileOnView
+              eager
+              lens={120}
+              className="h-full w-full rounded-xl bg-[#0b1636] shadow-2xl shadow-midnight/30 ring-1 ring-line-strong"
+            />
           </div>
+          {study.cover.caption && <figcaption className="container-max mt-4 text-muted">{study.cover.caption}</figcaption>}
+        </figure>
+      )}
 
-        </header>
-
-        {study.cover && <Figure image={study.cover} priority />}
-
-        <div className="mt-16 space-y-16">
-          {/* Overview */}
-          <section>
-            <SectionHeading>Overview</SectionHeading>
-            <div className="space-y-4 text-gray-600 dark:text-gray-300 text-lg leading-relaxed">
-              {study.overview.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <ul className="flex flex-wrap gap-2 mt-6" aria-label="Tech stack">
-              {study.stack.map((tech) => (
-                <li
-                  key={tech}
-                  className="px-3 py-1 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 rounded-md text-sm font-medium"
-                >
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* Features */}
-          <section>
-            <SectionHeading>What it does</SectionHeading>
-            <ul className="grid sm:grid-cols-2 gap-3">
-              {study.features.map((feature) => (
-                <li
-                  key={feature}
-                  className="flex gap-3 p-4 rounded-lg bg-surface border border-line text-gray-700 dark:text-gray-300"
-                >
-                  <svg className="w-5 h-5 shrink-0 mt-0.5 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  {feature}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* Video */}
-          {study.video && (
-            <section>
-              <SectionHeading>See it in action</SectionHeading>
-              <figure>
-                <div className="overflow-hidden rounded-xl border border-line shadow-lg aspect-video bg-black">
-                  {study.video.youtubeId ? (
-                    <YouTubeSegment
-                      youtubeId={study.video.youtubeId}
-                      start={study.video.start}
-                      end={study.video.end}
-                      title={study.video.title}
-                    />
-                  ) : (
-                    <video
-                      src={study.video.src}
-                      poster={study.video.poster}
-                      controls
-                      preload="none"
-                      playsInline
-                      aria-label={study.video.title}
-                      className="w-full h-full"
-                    />
-                  )}
-                </div>
-                <figcaption className="mt-3 text-sm text-center text-muted dark:text-gray-400">
-                  {study.video.caption}
-                  {study.video.youtubeId && (
-                    <>
-                      {' '}
-                      <a
-                        href={`https://youtu.be/${study.video.youtubeId}${study.video.start ? `?t=${Math.floor(study.video.start)}` : ''}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-primary-600 dark:text-primary-400 hover:underline"
-                      >
-                        Watch on YouTube &#8599;
-                      </a>
-                    </>
-                  )}
-                </figcaption>
-              </figure>
-            </section>
-          )}
-
-          {/* Decisions */}
-          <section>
-            <SectionHeading>How I built it</SectionHeading>
-            <ol className="space-y-6">
-              {study.decisions.map((decision, i) => (
-                <li key={decision.title} className="flex gap-5">
-                  <span className="flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-primary-600 text-white font-semibold tracking-tight">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">{decision.title}</h3>
-                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">{decision.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {/* Challenge */}
-          <section className="p-6 sm:p-8 rounded-2xl bg-primary-50 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-900/50">
-            <p className="text-primary-700 dark:text-primary-300 font-semibold uppercase tracking-wider text-sm mb-2">
-              The hardest part
-            </p>
-            <h2 className="text-2xl font-semibold tracking-tight mb-4 text-gray-900 dark:text-white">{study.challenge.title}</h2>
-            <div className="space-y-4 text-gray-700 dark:text-gray-300 leading-relaxed">
-              {study.challenge.body.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </section>
-
-          {/* Gallery */}
-          {study.gallery.length > 0 && (
-            <section className="space-y-10">
-              <SectionHeading>Screens</SectionHeading>
-              {study.gallery.map((image) => (
-                <Figure key={image.src} image={image} />
-              ))}
-            </section>
-          )}
-
-          {/* Next */}
-          <section>
-            <SectionHeading>{study.nextHeading ?? "What's next"}</SectionHeading>
-            <ul className="space-y-3">
-              {study.next.map((item) => (
-                <li key={item} className="flex gap-3 text-gray-700 dark:text-gray-300">
-                  <span className="text-primary-500 font-semibold tracking-tight" aria-hidden>&rarr;</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        {/* Next case study */}
-        {nextStudy !== study && (
-          <Link
-            href={`/projects/${nextStudy.slug}`}
-            className="group mt-20 flex items-center justify-between gap-4 p-6 rounded-2xl border border-line hover:border-primary-300 dark:hover:border-primary-800 hover:shadow-lg transition-all"
-          >
-            <div>
-              <p className="text-sm text-muted dark:text-gray-400">Next case study</p>
-              <p className="text-xl font-semibold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                {nextStudy.title}
+      <section className="section-padding">
+        <div className="container-max">
+          <SectionHeading title="Overview" command="cat README.md" />
+          <Reveal className="grid gap-x-16 gap-y-6 lg:grid-cols-[7fr_5fr]">
+            {study.overview.map((paragraph, i) => (
+              <p
+                key={paragraph}
+                className={i === 0 ? 'text-2xl font-medium leading-snug tracking-tight text-fg sm:text-[1.75rem]' : 'text-lg leading-relaxed text-muted'}
+                style={{ textWrap: 'pretty' }}
+              >
+                {paragraph}
               </p>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section-padding !pt-0">
+        <div className="container-max">
+          <SectionHeading title="What it does" command="npm run features" />
+          <FeatureRun features={study.features} />
+        </div>
+      </section>
+
+      {study.video && (
+        <section className="section-padding !pt-0">
+          <div className="container-max">
+            <SectionHeading title="See it in action" command="npm run demo" />
+            <figure>
+              <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-2xl shadow-midnight/30 ring-1 ring-line-strong">
+                {study.video.youtubeId ? (
+                  <YouTubeSegment youtubeId={study.video.youtubeId} start={study.video.start} end={study.video.end} title={study.video.title} />
+                ) : (
+                  <video src={study.video.src} poster={study.video.poster} controls preload="none" playsInline aria-label={study.video.title} className="h-full w-full" />
+                )}
+              </div>
+              <figcaption className="mt-4 text-muted">
+                {study.video.caption}
+                {study.video.youtubeId && (
+                  <>
+                    {' '}
+                    <a
+                      href={`https://youtu.be/${study.video.youtubeId}${study.video.start ? `?t=${Math.floor(study.video.start)}` : ''}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-fg underline decoration-primary-500 decoration-2 underline-offset-4 hover:text-signal-ink"
+                    >
+                      Watch on YouTube
+                    </a>
+                  </>
+                )}
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      )}
+
+      <section className="section-padding !pt-0">
+        <div className="container-max">
+          <SectionHeading title="How I built it" command={`node --inspect-brk ${study.program.file}`} />
+          <Walkthrough decisions={study.decisions} program={study.program} />
+        </div>
+      </section>
+
+      {/* Every project gets one blue screen, and it's the hardest part */}
+      <section className="blue-screen relative overflow-hidden bg-canvas px-4 py-24 text-fg sm:px-6 sm:py-32 lg:px-8">
+        <CodeField className="[mask-image:linear-gradient(to_right,rgb(0_0_0/0.35)_40%,black)]" />
+        <div className="container-max relative">
+          <p className="font-mono text-sm sm:text-base">
+            <span className="bg-signal px-1.5 py-0.5 text-midnight">The hardest part</span>
+          </p>
+          <h2 className="mt-6 max-w-[18ch] text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-6xl" style={{ textWrap: 'balance' }}>
+            {study.challenge.title}
+          </h2>
+          <div className="mt-10 grid gap-x-16 gap-y-6 text-lg leading-relaxed text-white/90 md:grid-cols-2">
+            {study.challenge.body.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {study.gallery.length > 0 && (
+        <section className="section-padding">
+          <div className="container-max">
+            <SectionHeading title="Screens" command="open ./screenshots" />
+            <div className="space-y-20">
+              {study.gallery.map((image) => (
+                <Shot key={image.src} image={image} />
+              ))}
             </div>
-            <span className="text-2xl text-primary-500 transition-transform group-hover:translate-x-1" aria-hidden>
-              &rarr;
+          </div>
+        </section>
+      )}
+
+      <section className={`section-padding ${study.gallery.length > 0 ? '!pt-0' : ''}`}>
+        <div className="container-max">
+          <SectionHeading title={study.nextHeading ?? "What's next"} command={shipped ? 'npm run deploy' : 'grep -r "TODO" .'} />
+          <ul className="max-w-4xl">
+            {study.next.map((item) => (
+              <li key={item} className="flex gap-4 border-t border-line py-5 text-xl font-medium leading-snug tracking-tight text-fg sm:gap-6 sm:text-2xl">
+                <span aria-hidden className="mt-[0.2em] shrink-0 font-mono text-sm text-signal-ink sm:text-base">
+                  {shipped ? '✓' : '// TODO'}
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {nextStudy !== study && nextStudy.cover && (
+        <Link href={`/projects/${nextStudy.slug}`} className="group relative block overflow-hidden bg-[#0b1636] text-white">
+          {/* The next project is still source code. Pointing at it compiles a preview */}
+          <GlyphImage
+            src={nextStudy.cover.src}
+            alt=""
+            sizes="100vw"
+            look="screen"
+            position="left top"
+            cell={COVER_CELL}
+            start="code"
+            lens={190}
+            className="h-[60vh] min-h-[22rem] w-full"
+          />
+          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-midnight via-midnight/60 to-transparent" />
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
+            <span className="container-max flex items-end justify-between gap-6">
+              <span>
+                <span className="block text-lg text-primary-200">Next case study</span>
+                <span className="mt-2 block text-5xl font-semibold tracking-[-0.04em] transition-colors group-hover:text-[#ffbe42] sm:text-7xl">{nextStudy.title}</span>
+              </span>
+              <ArrowRight className="mb-2 h-10 w-10 shrink-0 transition-transform group-hover:translate-x-2 sm:h-14 sm:w-14" aria-hidden />
             </span>
-          </Link>
-        )}
-      </div>
+          </span>
+        </Link>
+      )}
     </article>
   );
 }

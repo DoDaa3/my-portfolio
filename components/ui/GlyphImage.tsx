@@ -67,6 +67,14 @@ export default function GlyphImage({ src, alt, sizes, look, position = '50% 50%'
       ink: '',
     });
 
+    // Cover the picture until its characters are ready, so it never flashes before compiling
+    if (compileOnView && !reduced) {
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#0b1636';
+      ctx.fillRect(0, 0, 1, 1);
+    }
+
     let ready = false;
     let drawn = '';
     const draw = () => {
@@ -94,10 +102,19 @@ export default function GlyphImage({ src, alt, sizes, look, position = '50% 50%'
     };
 
     let idle = 0;
+    let gone = false;
     const drawSoon = () => {
-      if (!window.requestIdleCallback) return draw();
-      window.cancelIdleCallback(idle);
-      idle = window.requestIdleCallback(draw, { timeout: 400 });
+      if (!img.complete || !img.naturalWidth) return;
+      // Decode off the main thread first: reading a big image back would otherwise freeze the page
+      img
+        .decode()
+        .catch(() => {})
+        .then(() => {
+          if (gone) return;
+          if (!window.requestIdleCallback) return draw();
+          window.cancelIdleCallback(idle);
+          idle = window.requestIdleCallback(draw, { timeout: 400 });
+        });
     };
     drawSoon();
     img.addEventListener('load', drawSoon);
@@ -117,16 +134,19 @@ export default function GlyphImage({ src, alt, sizes, look, position = '50% 50%'
     let compiled = false;
     const view = new IntersectionObserver(
       ([entry]) => {
-        if (!compileOnView || reduced || compiled || !entry.isIntersecting) return;
+        // Half of the image is visible, or it fills half the screen (images taller than the screen)
+        const seen = entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= window.innerHeight * 0.5;
+        if (!compileOnView || reduced || compiled || !seen) return;
         compiled = true;
         const go = () => (ready ? show(true) : window.setTimeout(go, 120));
         window.setTimeout(go, 450);
       },
-      { threshold: 0.5 }
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] }
     );
     view.observe(box);
 
     return () => {
+      gone = true;
       engine.destroy();
       engineRef.current = null;
       window.cancelIdleCallback?.(idle);

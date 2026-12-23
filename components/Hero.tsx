@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { ArrowRight, Command, Download, Sparkles } from 'lucide-react';
 import MaskedReveal from '@/components/ui/MaskedReveal';
 import Magnetic from '@/components/ui/Magnetic';
-import CodeField, { WAVE_SPEED } from '@/components/ui/CodeField';
+import CodeField from '@/components/ui/CodeField';
 import { openChat, openCommandMenu, startWave } from '@/lib/events';
+import { rippleElements } from '@/lib/ripple';
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView();
 
@@ -136,26 +137,7 @@ function Line({ n, children }: { n: number; children: ReactNode }) {
 function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  // The wave runs through the page itself: each marked element jumps when the front gets to it
-  const ripple = useCallback((x: number, y: number) => {
-    const amber = `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--signal')})`;
-    sectionRef.current?.querySelectorAll<HTMLElement>('[data-ripple]').forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      const dx = rect.left + rect.width / 2 - x;
-      const dy = rect.top + rect.height / 2 - y;
-      const distance = Math.hypot(dx, dy) || 1;
-      const power = Math.exp(-distance / 900);
-      const letter = el.dataset.ripple === 'letter';
-      const reach = (letter ? 26 : 7) * power;
-      const away = `translate(${(dx / distance) * reach * 0.6}px, ${(dy / distance) * reach * 0.6 - reach * 0.6}px)`;
-      const back = `translate(${(-dx / distance) * reach * 0.2}px, ${reach * 0.22}px)`;
-      const flash = letter && power > 0.3 ? { color: amber } : {};
-      el.animate(
-        [{ transform: 'none' }, { transform: away, ...flash, offset: 0.24 }, { transform: back, offset: 0.58 }, { transform: 'none' }],
-        { duration: 720, delay: (distance / WAVE_SPEED) * 1000, easing: 'ease-out' }
-      );
-    });
-  }, []);
+  const ripple = useCallback((x: number, y: number) => rippleElements(sectionRef.current, x, y), []);
 
   // One wave from the caret after the intro, so visitors discover the background reacts
   useEffect(() => {
