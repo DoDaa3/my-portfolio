@@ -4,6 +4,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent,
 import { Check, Copy, Play } from 'lucide-react';
 import CodeField from '@/components/ui/CodeField';
 import SectionHeading from '@/components/ui/SectionHeading';
+import { track } from '@/lib/clarity';
 import { startWave } from '@/lib/events';
 import { profile } from '@/lib/profile';
 
@@ -77,6 +78,7 @@ function Contact() {
         setStatus({ type: 'error', message: data?.error || `Server error (${res.status}). Please try again later.` });
         return;
       }
+      track('contact_sent');
       setStatus({ type: 'success', message: "Message sent. I'll get back to you soon." });
       setValues(EMPTY);
       setTouched({});
@@ -125,7 +127,7 @@ function Contact() {
           <p className="mt-4 text-muted">Casablanca, Morocco. Open to opportunities, including remote.</p>
         </div>
 
-        <form ref={formRef} onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate className="rounded-xl bg-surface p-5 font-mono text-[15px] shadow-2xl shadow-midnight/40 ring-1 ring-line sm:p-9 sm:text-lg">
+        <form data-clarity-mask="true" ref={formRef} onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate className="rounded-xl bg-surface p-5 font-mono text-[15px] shadow-2xl shadow-midnight/40 ring-1 ring-line sm:p-9 sm:text-lg">
           <p aria-hidden>
             <span className="text-syntax">await</span> omar.contact({'{'}
           </p>

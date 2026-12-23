@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ChatWidget from '@/components/ChatWidget';
+import AnalyticsConsent from '@/components/AnalyticsConsent';
 import CommandMenu from '@/components/ui/CommandMenu';
 import { themeInitScript } from '@/lib/theme';
 import { OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
           <ChatWidget />
           <CommandMenu />
+          <AnalyticsConsent />
         </ThemeProvider>
         <Analytics />
       </body>

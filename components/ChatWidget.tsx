@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useReducedMotion } from 'motion/react';
 import { OPEN_CHAT_EVENT } from '@/lib/events';
 import { randomChar } from '@/lib/glyphs';
+import { track } from '@/lib/clarity';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -169,6 +170,10 @@ export default function ChatWidget() {
     return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
   }, []);
 
+  useEffect(() => {
+    if (open) track('chat_opened');
+  }, [open]);
+
   // Focus the input when opening; Esc closes
   useEffect(() => {
     if (!open) return;
@@ -200,6 +205,7 @@ export default function ChatWidget() {
   const send = async (text: string) => {
     const question = text.trim().slice(0, MAX_LENGTH);
     if (!question || streaming) return;
+    track('chat_question');
 
     const history = [...messages.filter((m) => !m.error), { role: 'user' as const, content: question }];
     setMessages([...messages, { role: 'user', content: question }, { role: 'assistant', content: '' }]);
@@ -329,7 +335,7 @@ export default function ChatWidget() {
         </div>
 
         {/* Messages */}
-        <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-5 text-sm leading-relaxed text-fg" aria-live="polite">
+        <div ref={listRef} data-clarity-mask="true" className="flex-1 overflow-y-auto px-4 py-5 text-sm leading-relaxed text-fg" aria-live="polite">
           <p>I’m Omar’s AI assistant. Ask me anything about his experience, projects or skills.</p>
 
           {messages.length === 0 && (

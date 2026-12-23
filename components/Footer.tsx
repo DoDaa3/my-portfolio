@@ -1,3 +1,4 @@
+import { AnalyticsChoiceButton } from '@/components/AnalyticsConsent';
 import SessionTime from '@/components/ui/SessionTime';
 import { GithubIcon, LinkedinIcon, XIcon } from '@/components/ui/BrandIcons';
 import { profile } from '@/lib/profile';
@@ -20,6 +21,7 @@ function Footer() {
             <p className="text-sm text-muted">&copy; {currentYear} Omar Amine. All rights reserved.</p>
             <p className="mt-1 text-sm text-muted">Built with Next.js, TypeScript &amp; Tailwind CSS.</p>
             <SessionTime />
+            <AnalyticsChoiceButton />
           </div>
 
           <div className="flex items-center gap-2">

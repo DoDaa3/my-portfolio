@@ -20,6 +20,7 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
+import { track } from '@/lib/clarity';
 import { profile } from '@/lib/profile';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { OPEN_COMMAND_MENU_EVENT, openChat } from '@/lib/events';
@@ -155,6 +156,7 @@ export default function CommandMenu() {
           a.href = '/Omar-Amine-CV.pdf';
           a.download = 'Omar-Amine-CV.pdf';
           a.click();
+          track('cv_opened');
         },
       },
       {
