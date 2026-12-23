@@ -49,10 +49,10 @@ export const fallbackProjects: Project[] = [
     _id: '3',
     title: 'Ummaty',
     description:
-      'A charity website landing page built to connect people with charitable causes and make giving back to the community more accessible.',
+      'The new website of a charity: a page for every cause, fundraising projects, and one place to donate to all of them.',
     image: '/images/projects/ummaty.webp',
-    techStack: ['HTML', 'Tailwind CSS', 'React'],
-    liveUrl: 'https://image-grid-ten.vercel.app/',
+    techStack: ['React', 'Astro', 'Tailwind CSS', 'EmDash CMS', 'Cloudflare'],
+    liveUrl: 'https://v2-staging.ummaty.org/',
   },
   {
     _id: '4',

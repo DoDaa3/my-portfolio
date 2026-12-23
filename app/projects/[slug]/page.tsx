@@ -48,17 +48,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+/** One screenshot per row, except phone screenshots that follow each other: those pair up */
+function galleryRows(gallery: CaseStudyImage[]) {
+  const rows: CaseStudyImage[][] = [];
+  for (const image of gallery) {
+    const last = rows.at(-1);
+    if (image.portrait && last?.length === 1 && last[0].portrait) last.push(image);
+    else rows.push([image]);
+  }
+  return rows;
+}
+
 /** A screenshot that compiles out of its own characters when it scrolls into view */
-function Shot({ image }: { image: CaseStudyImage }) {
+function Shot({ image, paired }: { image: CaseStudyImage; paired?: boolean }) {
   // The caption stays next to the image, whatever its width
   const [width, columns] = image.portrait
-    ? ['max-w-sm', 'lg:grid-cols-[24rem_15rem]']
+    ? ['max-w-sm', paired ? '' : 'lg:grid-cols-[24rem_15rem]']
     : image.narrow
       ? ['max-w-2xl', 'lg:grid-cols-[42rem_15rem]']
       : ['max-w-5xl', 'lg:grid-cols-[1fr_15rem]'];
   const file = image.src.split('/').pop();
   return (
-    <figure className={`grid gap-x-10 gap-y-4 lg:items-end ${columns}`}>
+    <figure className={`grid gap-x-10 gap-y-4 ${paired ? 'content-start' : 'lg:items-end'} ${columns}`}>
       <div className={`w-full ${width}`} style={{ aspectRatio: `${image.width} / ${image.height}` }}>
         <GlyphImage
           src={image.src}
@@ -209,9 +220,17 @@ export default async function CaseStudyPage({ params }: PageProps) {
           <div className="container-max">
             <SectionHeading title="Screens" command="open ./screenshots" />
             <div className="space-y-20">
-              {study.gallery.map((image) => (
-                <Shot key={image.src} image={image} />
-              ))}
+              {galleryRows(study.gallery).map((row) =>
+                row.length === 1 ? (
+                  <Shot key={row[0].src} image={row[0]} />
+                ) : (
+                  <div key={row[0].src} className="grid gap-x-10 gap-y-20 sm:max-w-[50.5rem] sm:grid-cols-2">
+                    {row.map((image) => (
+                      <Shot key={image.src} image={image} paired />
+                    ))}
+                  </div>
+                )
+              )}
             </div>
           </div>
         </section>

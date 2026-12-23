@@ -173,6 +173,115 @@ onError((error) => emailMe(error));`,
     ],
   },
   {
+    slug: 'ummaty',
+    projectTitle: 'Ummaty',
+    title: 'Ummaty',
+    tagline: 'A new website for a charity, where every cause has its own page and donating is always within reach.',
+    meta: {
+      role: 'Frontend engineer, designer of some pages',
+      timeline: 'Dec 2025 – Present',
+      type: 'Charity website (online, in progress)',
+      team: '1 frontend dev (me) + 3 backend devs',
+    },
+    stack: ['React', 'Astro', 'Tailwind CSS', 'EmDash CMS', 'Cloudflare', 'Figma'],
+    liveUrl: 'https://v2-staging.ummaty.org/',
+    cover: {
+      src: '/images/projects/ummaty-home.webp',
+      alt: 'Ummaty home page: a carousel with the Sadaqa, Ansar, Zakat and Daawa programs',
+      width: 1800,
+      height: 918,
+    },
+    overview: [
+      'Ummaty is a charity that brings water, food, education and emergency relief to people in need. Its old website looked dated, and it didn’t have a page for every cause.',
+      'I build the whole frontend of the new one, and I designed some of its pages in Figma. Three backend developers work on the other side. The goal behind every page is the same: get people to donate.',
+    ],
+    features: [
+      'A page for each of the 11 causes',
+      'One donate page with all the causes in it',
+      'Fundraising projects with a target and a progress bar',
+      'A home page carousel for the main programs',
+      'An Ansar fund page with a monthly donation option',
+      'Zakat, About us and FAQ pages',
+    ],
+    decisions: [
+      {
+        title: 'From Vercel to Cloudflare, for EmDash',
+        body: 'The first version ran on Vercel. We moved to Cloudflare to use EmDash, its open-source CMS built on Astro. Astro renders the pages, and the interactive parts are React components.',
+        lines: [1, 4],
+      },
+      {
+        title: 'A color and a theme for every cause',
+        body: 'Red for Gaza, blue for water, pink for food aid. With this many causes, giving each one its own color and theme adds variety to the site and makes every cause easy to recognize.',
+        lines: [6, 10],
+      },
+      {
+        title: 'Donating is always within reach',
+        body: 'Donations are what the site is for, so the pages keep pointing to them. There’s a Donate button in the menu, another one on the home page slides, and each fundraising card has a field to type an amount right there.',
+        lines: [12, 17],
+      },
+    ],
+    program: {
+      file: 'ummaty.tsx',
+      code: `export default defineConfig({
+  adapter: cloudflare(),
+  integrations: [react(), emdash()],
+});
+
+const themes = {
+  gaza: '#c71714',
+  water4all: '#1a87c9',
+  feedingHope: '#cd335d',
+};
+
+export const Cause = ({ name, story }) => (
+  <Page theme={themes[name]}>
+    <Story text={story} />
+    <DonateButton cause={name} />
+  </Page>
+);`,
+    },
+    challenge: {
+      title: 'Looking right on every screen',
+      body: [
+        'The hardest part was the responsiveness: choosing the right breakpoints when there are so many screens to work on, and different display scales on top of that.',
+        'The pages are built around large photos, which makes every size count. Today the site has breakpoints from 359px phones all the way up to 3840px (4K) screens.',
+      ],
+    },
+    gallery: [
+      {
+        src: '/images/projects/ummaty-donate.webp',
+        alt: 'Donate page with a Zakat al-maal photo on the left and a grid of causes on the right',
+        width: 1800,
+        height: 918,
+        caption: 'The donate page: all the causes in one place, each with its own color.',
+      },
+      {
+        src: '/images/projects/ummaty-fundraising.webp',
+        alt: 'Three fundraising cards with a target, a progress bar, an amount field and a Donate Now button',
+        width: 1800,
+        height: 703,
+        caption: 'Fundraising projects, with the target, the progress and the amount on each card.',
+      },
+      {
+        src: '/images/projects/ummaty-about-mobile.webp',
+        alt: 'Top of the About us page on a phone',
+        width: 822,
+        height: 1386,
+        caption: 'The About us page on a phone.',
+        portrait: true,
+      },
+      {
+        src: '/images/projects/ummaty-ansar-mobile.webp',
+        alt: 'Ansar fund section on a phone, with a button to set up a monthly donation',
+        width: 822,
+        height: 1386,
+        caption: 'The Ansar fund on a phone, with the monthly donation button.',
+        portrait: true,
+      },
+    ],
+    next: ['Add sign-in, so people can have their own account', 'Keep building: the new site is online, and we’re still working on it'],
+  },
+  {
     slug: 'flowboard',
     projectTitle: 'FlowBoard',
     title: 'FlowBoard',
