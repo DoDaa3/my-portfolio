@@ -1,16 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loadClarity, readConsent, saveConsent, track, type Consent } from '@/lib/clarity';
 
 const OPEN_EVENT = 'portfolio:analytics-choice';
 
 /**
  * Asks once whether Microsoft Clarity may record the visit. Nothing loads before a yes.
- * It waits until the visitor scrolls past the first screen, so it never covers the hero or the CV button.
+ * It only shows below the first screen, so it never covers the buttons in the hero.
  */
 export default function AnalyticsConsent() {
   const [open, setOpen] = useState(false);
+  const stopAsking = useRef(() => {});
 
   useEffect(() => {
     const show = () => setOpen(true);
@@ -18,19 +19,19 @@ export default function AnalyticsConsent() {
 
     const consent = readConsent();
     if (consent === 'granted') loadClarity();
-    const onScroll = () => {
-      if (window.scrollY < window.innerHeight * 0.8) return;
-      window.removeEventListener('scroll', onScroll);
-      show();
-    };
-    if (!consent) window.addEventListener('scroll', onScroll, { passive: true });
+    const onScroll = () => setOpen(window.scrollY > window.innerHeight * 0.8);
+    stopAsking.current = () => window.removeEventListener('scroll', onScroll);
+    if (!consent) {
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
 
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element).closest?.('a[href$="Omar-Amine-CV.pdf"]')) track('cv_opened');
     };
     document.addEventListener('click', onClick);
     return () => {
-      window.removeEventListener('scroll', onScroll);
+      stopAsking.current();
       window.removeEventListener(OPEN_EVENT, show);
       document.removeEventListener('click', onClick);
     };
@@ -39,6 +40,7 @@ export default function AnalyticsConsent() {
   if (!open) return null;
 
   const answer = (consent: Consent) => {
+    stopAsking.current();
     saveConsent(consent);
     setOpen(false);
   };
