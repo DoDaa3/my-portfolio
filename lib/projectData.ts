@@ -10,6 +10,8 @@ export interface Project {
   techStack: string[];
   liveUrl?: string;
   githubUrl?: string;
+  /** Shown in place of the links when there are none. Defaults to "Private client project" */
+  linkNote?: string;
   /** Set on the server when a case study exists (see lib/caseStudies.ts) */
   caseStudySlug?: string;
 }
@@ -80,5 +82,15 @@ export const fallbackProjects: Project[] = [
       'A community content platform. I helped design and build the whole site, and built its Photoshop-style thumbnail editor on my own.',
     image: '/images/projects/fcn4u-desktop.webp',
     techStack: ['React', 'Next.js', 'Tailwind CSS', 'Fabric.js'],
+  },
+  {
+    _id: '8',
+    title: 'Emberdeep',
+    description:
+      'A dungeon game for one to four players on Mac and Windows, with online rooms, trading and voice chat. I directed the design and tested it. The code was written with Claude, an AI.',
+    image: '/images/projects/emberdeep-title.webp',
+    imagePosition: 'top',
+    techStack: ['Blood', 'C', 'Objective-C', 'Cloudflare Workers', 'GitHub Actions'],
+    linkNote: 'No public download yet',
   },
 ];

@@ -39,7 +39,7 @@ function buildKnowledge() {
     const links = [project.liveUrl && `live: ${project.liveUrl}`, project.githubUrl && `code: ${project.githubUrl}`]
       .filter(Boolean)
       .join(', ');
-    lines.push(`- ${project.title}: ${project.description} Tech: ${project.techStack.join(', ')}.${links ? ` (${links})` : ' (private client project, no public link)'}`);
+    lines.push(`- ${project.title}: ${project.description} Tech: ${project.techStack.join(', ')}.${links ? ` (${links})` : ` (${project.linkNote ?? 'private client project, no public link'})`}`);
   }
 
   lines.push('\n# Case studies (in-depth project write-ups)');

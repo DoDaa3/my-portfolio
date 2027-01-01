@@ -97,7 +97,7 @@ function Actions({ project }: { project: Project }) {
       {!project.liveUrl && !project.githubUrl && (
         <span className="inline-flex items-center gap-1.5 px-2 text-sm text-muted">
           <Lock className="h-3.5 w-3.5" aria-hidden />
-          Private client project
+          {project.linkNote ?? 'Private client project'}
         </span>
       )}
     </div>

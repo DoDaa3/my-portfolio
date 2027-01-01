@@ -26,6 +26,8 @@ interface Props {
   filler?: string;
   /** Load and convert it right after the page loads, instead of while scrolling to it */
   eager?: boolean;
+  /** Send the file as it is instead of a resized, compressed copy */
+  original?: boolean;
   className?: string;
   ref?: Ref<GlyphImageHandle>;
 }
@@ -34,7 +36,7 @@ interface Props {
  * A real image with a canvas on top that can redraw it in code characters.
  * Without JavaScript, or if the image can't be read, the plain image shows.
  */
-export default function GlyphImage({ src, alt, sizes, look, position = '50% 50%', zoom = 1, cell, start, compileOnView, lens = 110, filler, eager, className = '', ref }: Props) {
+export default function GlyphImage({ src, alt, sizes, look, position = '50% 50%', zoom = 1, cell, start, compileOnView, lens = 110, filler, eager, original, className = '', ref }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GlyphCanvas | null>(null);
@@ -171,7 +173,7 @@ export default function GlyphImage({ src, alt, sizes, look, position = '50% 50%'
   return (
     <div ref={boxRef} onPointerMove={onMove} onPointerLeave={() => engineRef.current?.point(null)} className={`relative overflow-hidden ${className}`}>
       <div className="absolute" style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%`, left: `${(1 - zoom) * x}%`, top: `${(1 - zoom) * y}%` }}>
-        <Image src={src} alt={alt} fill sizes={sizes} loading={eager ? 'eager' : 'lazy'} style={{ objectPosition: position }} className="object-cover" />
+        <Image src={src} alt={alt} fill sizes={sizes} unoptimized={original} loading={eager ? 'eager' : 'lazy'} style={{ objectPosition: position }} className="object-cover" />
       </div>
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
     </div>

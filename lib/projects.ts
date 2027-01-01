@@ -20,6 +20,7 @@ export async function getProjects(): Promise<Project[]> {
       techStack: doc.techStack ?? [],
       liveUrl: doc.liveUrl || undefined,
       githubUrl: doc.githubUrl || undefined,
+      linkNote: doc.linkNote || undefined,
     }));
   } catch (err) {
     console.error('Falling back to built-in projects:', err);

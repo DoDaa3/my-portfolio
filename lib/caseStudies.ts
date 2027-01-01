@@ -11,6 +11,8 @@ export interface CaseStudyImage {
   portrait?: boolean;
   /** Medium width, for dialogs and dense screens that look oversized full-width */
   narrow?: boolean;
+  /** Pixel art: sent as it is, because compression smears its small details */
+  pixelArt?: boolean;
 }
 
 export interface CaseStudyVideo {
@@ -42,8 +44,15 @@ export interface CaseStudy {
   features: string[];
   /** `lines` is the part of `program` this decision is about (1-based, inclusive) */
   decisions: { title: string; body: string; lines: [number, number] }[];
+  /** Heading for `decisions`; defaults to "How I built it" */
+  decisionsHeading?: string;
   /** The project boiled down to one screen of simplified code, shown next to the decisions */
-  program: { file: string; code: string };
+  program: {
+    file: string;
+    code: string;
+    /** Shown above the walkthrough. Defaults to debugging `file` with Node */
+    command?: string;
+  };
   challenge: { title: string; body: string[] };
   gallery: CaseStudyImage[];
   next: string[];
@@ -285,6 +294,146 @@ export const Cause = ({ name, story }) => (
       },
     ],
     next: ['Add sign-in, so people can have their own account', 'Keep building: the new site is online, and we’re still working on it'],
+  },
+  {
+    slug: 'emberdeep',
+    projectTitle: 'Emberdeep',
+    title: 'Emberdeep',
+    tagline: 'A dungeon for one to four friends. Every run is new, death is final, and the further away a friend is, the quieter their voice gets.',
+    meta: {
+      role: 'Game design, direction & testing',
+      timeline: 'Dec 2026 – Jan 2027',
+      type: 'Personal project (game for Mac and Windows)',
+      team: 'Me, with Claude (AI) writing the code',
+    },
+    stack: ['Blood', 'C', 'Objective-C', 'Cloudflare Workers', 'Durable Objects', 'WebSockets', 'GitHub Actions'],
+    cover: {
+      src: '/images/projects/emberdeep-title.webp',
+      alt: 'Emberdeep title screen: the name in glowing pixel letters above a dark dungeon room, with the main menu',
+      width: 1920,
+      height: 1200,
+      pixelArt: true,
+    },
+    overview: [
+      'Emberdeep is a turn-based dungeon game: fifteen floors, five bosses and six heroes, each with their own skills. Every dungeon is new. You can play alone, or go down with up to three friends who type in a room code.',
+      'I directed it. I decided how playing together works, turned down the ideas that would have been boring, and found bugs by playing. The code was written with Claude, an AI, in Blood, a programming language most people have never seen.',
+    ],
+    features: [
+      '15 floors in 5 regions, each ending with a boss',
+      '6 heroes with their own skills, two of them to unlock',
+      '92 items, 32 spells and 33 perks',
+      'Online rooms for up to 4 friends, with a code like EMBER-4827',
+      'Play on the same Wi-Fi without internet, or practice with bots',
+      'Chat, quick signs, marks on monsters, and trading between friends',
+      'Voice chat: hold V to talk, and the distance decides how loud you are',
+      'Five saved runs at once, and a new daily dungeon every day',
+    ],
+    decisionsHeading: 'How it works',
+    decisions: [
+      {
+        title: 'Everyone has their own clock',
+        body: 'Away from a fight, everybody walks at their own speed and nobody waits. When monsters hunt two of you together, you fight in rounds: everyone acts once, in any order, and then the monsters move.',
+        lines: [3, 7],
+      },
+      {
+        title: 'A fallen friend leaves a soul',
+        body: 'Whoever falls drops everything and becomes a ghost. A friend can carry the soul to a shrine, but it takes a place in their bag. The fallen friend comes back with 40% health and empty hands, so saving someone always costs something.',
+        lines: [9, 15],
+      },
+      {
+        title: 'Voices fade with distance',
+        body: 'A friend next to you is loud and clear. The further they walk away, the quieter they get, and from 26 tiles away you hear nothing. Splitting up feels like splitting up.',
+        lines: [17, 20],
+      },
+      {
+        title: 'Every computer plays the same game',
+        body: 'Each computer holds the whole dungeon, and only the moves travel between them. 104 automated tests run on Mac and on Windows, and a full four-player run ends exactly the same on both.',
+        lines: [22, 24],
+      },
+    ],
+    program: {
+      file: 'emberdeep.blood',
+      command: 'blood test --release',
+      code: `const FLOORS = 15
+
+// Away from a fight, nobody waits
+fn can_act(hero, fight) {
+  if !fight { return true }
+  return !fight.acted.contains(hero)
+}
+
+fn fall(hero) {
+  drop(hero.bag, Soul.of(hero))
+}
+fn wake_at_shrine(hero) {
+  hero.health = hero.full * 40 / 100
+  hero.bag = []
+}
+
+// 1 beside you, 0 from 26 tiles away
+fn loudness(tiles) {
+  return clamp((26 - tiles) / 22, 0, 1)
+}
+
+test 'one game on every computer' {
+  assert sum(mac) == sum(windows)
+}`,
+    },
+    challenge: {
+      title: 'Turn-based, with friends',
+      body: [
+        'In Emberdeep, the monsters move when you move. With four people in one dungeon, whose move counts? The first idea was that everyone picks a move in secret and all moves happen together. I turned it down: I throw fire, my friend teleports into it, and nobody meant that to happen.',
+        'The second idea was one clock for everyone. I turned that down too: one friend thinks about a fight while the others walk one step at a time. That’s boring. So every player got their own clock, and only people in the same fight wait for each other. Everything else about playing together is built on that.',
+      ],
+    },
+    gallery: [
+      {
+        src: '/images/projects/emberdeep-team-fight.webp',
+        alt: 'Four heroes in a dark room, with a fight in rounds, chat bubbles and marks on monsters',
+        width: 1920,
+        height: 1200,
+        pixelArt: true,
+        caption: 'A fight with four players: 15 seconds to choose, chat bubbles, and marks that say who takes which monster.',
+      },
+      {
+        src: '/images/projects/emberdeep-boss.webp',
+        alt: 'A hero in a moldy garden full of plants, facing a large sleeping mushroom boss',
+        width: 1920,
+        height: 1200,
+        pixelArt: true,
+        caption: 'The Rotfather, one of the five bosses, asleep in the Mould Gardens.',
+      },
+      {
+        src: '/images/projects/emberdeep-bag.webp',
+        alt: 'The bag screen: a list of items, a body with worn armor and the hero’s stats',
+        width: 1920,
+        height: 1200,
+        pixelArt: true,
+        caption: 'The bag. What you wear shows on the body.',
+      },
+      {
+        src: '/images/projects/emberdeep-room.webp',
+        alt: 'An online room with the code STORM-4432 in large letters and three friends choosing their heroes',
+        width: 1920,
+        height: 1200,
+        pixelArt: true,
+        narrow: true,
+        caption: 'An online room. Friends type in the code and choose a hero.',
+      },
+      {
+        src: '/images/projects/emberdeep-trade.webp',
+        alt: 'The trade window between two friends, with a red warning because one of them took an item back',
+        width: 1920,
+        height: 1200,
+        pixelArt: true,
+        narrow: true,
+        caption: 'Trading. If a friend takes something back, the window turns red, so nobody gets tricked.',
+      },
+    ],
+    next: [
+      'Play full runs with friends and change what feels wrong, too easy or too hard',
+      'Share a download for Mac and Windows',
+    ],
   },
   {
     slug: 'flowboard',

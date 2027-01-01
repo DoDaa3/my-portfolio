@@ -8,6 +8,7 @@ const projectSchema = new Schema({
   techStack: { type: [String], default: [] },
   liveUrl: { type: String, default: '' },
   githubUrl: { type: String, default: '' },
+  linkNote: { type: String, default: '' },
   featured: { type: Boolean, default: false },
   order: { type: Number, default: 0 },
 });

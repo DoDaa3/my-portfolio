@@ -41,8 +41,8 @@ const USED_IN: Record<string, string[]> = {
   'UI/UX': ['Liftlisted', 'Hey Tajine', 'FCN4U'],
   Accessibility: ['Ummaty', THIS_SITE],
 
-  Git: ['Liftlisted', 'FlowBoard', 'Hey Tajine', 'Ummaty', 'AI Content Studio', 'BimoHealth', 'FCN4U', THIS_SITE],
-  GitHub: ['Liftlisted', 'FlowBoard', 'Ummaty', 'AI Content Studio', THIS_SITE],
+  Git: ['Liftlisted', 'FlowBoard', 'Hey Tajine', 'Ummaty', 'Emberdeep', 'AI Content Studio', 'BimoHealth', 'FCN4U', THIS_SITE],
+  GitHub: ['Liftlisted', 'FlowBoard', 'Ummaty', 'Emberdeep', 'AI Content Studio', THIS_SITE],
   Vercel: ['FlowBoard', 'Hey Tajine', 'Ummaty', 'AI Content Studio', THIS_SITE],
   Cloudflare: ['Liftlisted', 'Ummaty'],
   'Cloudflare Workers': ['Liftlisted'],

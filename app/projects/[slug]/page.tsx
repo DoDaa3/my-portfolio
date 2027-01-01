@@ -80,6 +80,7 @@ function Shot({ image, paired }: { image: CaseStudyImage; paired?: boolean }) {
           start="picture"
           compileOnView
           lens={0}
+          original={image.pixelArt}
           className="h-full w-full rounded-lg bg-[#0b1636] shadow-xl shadow-midnight/20 ring-1 ring-line-strong"
         />
       </div>
@@ -126,6 +127,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
               compileOnView
               eager
               lens={120}
+              original={study.cover.pixelArt}
               className="h-full w-full rounded-xl bg-[#0b1636] shadow-2xl shadow-midnight/30 ring-1 ring-line-strong"
             />
           </div>
@@ -192,7 +194,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
       <section className="section-padding !pt-0">
         <div className="container-max">
-          <SectionHeading title="How I built it" command={`node --inspect-brk ${study.program.file}`} />
+          <SectionHeading title={study.decisionsHeading ?? 'How I built it'} command={study.program.command ?? `node --inspect-brk ${study.program.file}`} />
           <Walkthrough decisions={study.decisions} program={study.program} />
         </div>
       </section>

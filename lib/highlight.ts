@@ -1,7 +1,7 @@
 export type Tone = 'keyword' | 'string' | 'comment' | 'number' | 'mark' | 'plain';
 
 const PATTERN =
-  /(\/\/.*$)|('[^']*'|`[^`]*`)|\b(export|default|async|function|await|const|return|new|for|of|if|interface|yield|true|false)\b|\b(\d+)\b|([{}()[\].,;:=<>|?*!/]+)/g;
+  /(\/\/.*$)|('[^']*'|`[^`]*`)|\b(export|default|async|function|await|const|return|new|for|of|if|interface|yield|true|false|fn|assert|test(?= '))\b|\b(\d+)\b|([{}()[\].,;:=<>|?*!/]+)/g;
 const TONES: Tone[] = ['comment', 'string', 'keyword', 'number', 'mark'];
 
 /** Splits one line of code into colored pieces. Just enough for the snippets on this site */
