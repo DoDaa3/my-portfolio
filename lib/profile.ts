@@ -124,6 +124,7 @@ export const skillCategories: SkillCategory[] = [
       { name: 'Node.js' },
       { name: 'Express' },
       { name: 'Socket.io' },
+      { name: 'WebSockets' },
       { name: 'REST APIs' },
       { name: 'MongoDB' },
       { name: 'PostgreSQL' },
@@ -133,6 +134,7 @@ export const skillCategories: SkillCategory[] = [
       { name: 'Resend (email)' },
       { name: 'MCP servers' },
       { name: 'Workers AI' },
+      { name: 'Durable Objects' },
     ],
   },
   {
@@ -151,6 +153,7 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { name: 'Git' },
       { name: 'GitHub' },
+      { name: 'GitHub Actions' },
       { name: 'Vercel' },
       { name: 'Cloudflare' },
       { name: 'Cloudflare Workers' },
@@ -160,6 +163,16 @@ export const skillCategories: SkillCategory[] = [
       { name: 'Vitest' },
       { name: 'SSR / SEO' },
       { name: 'i18n' },
+    ],
+  },
+  {
+    title: 'Game development',
+    icon: '🎮',
+    skills: [
+      { name: 'Blood' },
+      { name: 'C' },
+      { name: 'Objective-C' },
+      { name: 'Game design' },
     ],
   },
 ];

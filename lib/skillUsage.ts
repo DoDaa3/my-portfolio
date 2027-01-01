@@ -13,7 +13,7 @@ const USED_IN: Record<string, string[]> = {
   'Next.js': ['Liftlisted', 'AI Content Studio', 'FCN4U', THIS_SITE],
   Astro: ['Ummaty'],
   TypeScript: ['Liftlisted', 'FlowBoard', 'Ummaty', 'AI Content Studio', THIS_SITE],
-  JavaScript: ['Hey Tajine', 'Ummaty'],
+  JavaScript: ['Hey Tajine', 'Ummaty', 'Emberdeep'],
   'React Query': ['AI Content Studio'],
   'React Router': ['Ummaty'],
   HTML5: ['Hey Tajine', 'Ummaty'],
@@ -26,6 +26,7 @@ const USED_IN: Record<string, string[]> = {
   'Node.js': ['FlowBoard'],
   Express: ['FlowBoard'],
   'Socket.io': ['FlowBoard'],
+  WebSockets: ['Emberdeep'],
   'REST APIs': ['Liftlisted', 'FlowBoard', THIS_SITE],
   MongoDB: [THIS_SITE],
   PostgreSQL: ['Liftlisted', 'FlowBoard', 'AI Content Studio'],
@@ -35,16 +36,18 @@ const USED_IN: Record<string, string[]> = {
   'Resend (email)': ['Liftlisted'],
   'MCP servers': ['Liftlisted'],
   'Workers AI': ['Liftlisted'],
+  'Durable Objects': ['Emberdeep'],
 
   Figma: ['Hey Tajine', 'Ummaty', 'BimoHealth', 'FCN4U'],
   'Responsive Design': ['FlowBoard', 'Hey Tajine', 'Ummaty', 'FCN4U', THIS_SITE],
-  'UI/UX': ['Liftlisted', 'Hey Tajine', 'FCN4U'],
+  'UI/UX': ['Liftlisted', 'Hey Tajine', 'Emberdeep', 'FCN4U'],
   Accessibility: ['Ummaty', THIS_SITE],
 
   Git: ['Liftlisted', 'FlowBoard', 'Hey Tajine', 'Ummaty', 'Emberdeep', 'AI Content Studio', 'BimoHealth', 'FCN4U', THIS_SITE],
   GitHub: ['Liftlisted', 'FlowBoard', 'Ummaty', 'Emberdeep', 'AI Content Studio', THIS_SITE],
+  'GitHub Actions': ['Emberdeep'],
   Vercel: ['FlowBoard', 'Hey Tajine', 'Ummaty', 'AI Content Studio', THIS_SITE],
-  Cloudflare: ['Liftlisted', 'Ummaty'],
+  Cloudflare: ['Liftlisted', 'Ummaty', 'Emberdeep'],
   'Cloudflare Workers': ['Liftlisted', 'Emberdeep'],
   Turnstile: ['Liftlisted'],
   OpenNext: ['Liftlisted'],
@@ -52,6 +55,11 @@ const USED_IN: Record<string, string[]> = {
   Vitest: ['Liftlisted'],
   'SSR / SEO': ['Liftlisted', 'FCN4U', THIS_SITE],
   i18n: ['Liftlisted'],
+
+  Blood: ['Emberdeep'],
+  C: ['Emberdeep'],
+  'Objective-C': ['Emberdeep'],
+  'Game design': ['Emberdeep'],
 };
 
 export interface SkillModule {

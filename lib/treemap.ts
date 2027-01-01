@@ -46,3 +46,8 @@ export function treemap(values: number[], box: Box): Box[] {
   }
   return out;
 }
+
+/** The same treemap with tiles about `k` times wider than tall, which suits tiles that hold a name */
+export function wideTreemap(values: number[], box: Box, k: number): Box[] {
+  return treemap(values, { x: 0, y: 0, w: box.w / k, h: box.h }).map((b) => ({ x: box.x + b.x * k, y: box.y + b.y, w: b.w * k, h: b.h }));
+}

@@ -3,10 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { projectAnchor, skillModules, THIS_SITE } from '@/lib/skillUsage';
-import { treemap, type Box } from '@/lib/treemap';
+import { wideTreemap, type Box } from '@/lib/treemap';
 
 const GAP = 4;
 const LABEL = 26;
+const MIN_FONT = 10;
+/** How much wider than tall tiles may get. The layout keeps the first shape where every name fits */
+const SHAPES = [1, 1.3, 1.6, 2, 2.5];
 
 // Every category is a different depth of blue
 const TONES: Record<string, string> = {
@@ -14,6 +17,7 @@ const TONES: Record<string, string> = {
   Backend: 'bg-primary-900 text-primary-100',
   Design: 'bg-primary-200 text-midnight',
   'Tools & DevOps': 'bg-[#3a5bb5] text-white',
+  'Game development': 'bg-primary-400 text-midnight',
 };
 
 const categories = [...new Set(skillModules.map((m) => m.category))];
@@ -23,9 +27,18 @@ const breakable = (name: string) =>
     .replace('Accessibility', 'Accessi\u00ADbility')
     .replace('payments', 'pay\u00ADments')
     .replace('Recharts', 'Re\u00ADcharts')
-    .replace('Workers', 'Work\u00ADers');
+    .replace('Workers', 'Work\u00ADers')
+    .replace('WebSockets', 'Web\u00ADSockets')
+    .replace('Objective', 'Objec\u00ADtive');
 // Rarely used tools still need a readable tile
 const weight = (uses: number) => uses + 0.9;
+
+const longest = (parts: string[]) => Math.max(...parts.map((part) => part.length));
+/** Letters in the longest word of a name, and in its longest piece once words are split too */
+const longestWord = new Map(skillModules.map((m) => [m.name, longest(m.name.split(/[\s/]+/))]));
+const longestPiece = new Map(
+  skillModules.map((m) => [m.name, longest(breakable(m.name).replace(/\u00AD/g, '- ').replace(/-(?=\w)/g, '- ').split(/[\s/]+/))])
+);
 
 interface Layout {
   tiles: Map<string, Box>;
@@ -45,23 +58,52 @@ function stack(sizes: number[], w: number, h: number): Box[] {
 }
 
 function layoutFor(alive: Set<string>, w: number, h: number): Layout {
-  const tiles = new Map<string, Box>();
-  const labels = new Map<string, Box>();
   const groups = categories
     .map((name) => ({ name, modules: skillModules.filter((m) => m.category === name && alive.has(m.name)) }))
-    .filter((g) => g.modules.length);
-  const sizes = groups.map((g) => g.modules.reduce((sum, m) => sum + weight(m.usedIn.length), 0));
-  const outer = w < 560 ? stack(sizes, w, h) : treemap(sizes, { x: 0, y: 0, w, h });
-  groups.forEach((group, g) => {
-    const box = outer[g];
-    labels.set(group.name, box);
-    const inner = treemap(
-      group.modules.map((m) => weight(m.usedIn.length)),
-      { x: box.x, y: box.y + LABEL, w: box.w, h: Math.max(0, box.h - LABEL) }
-    );
-    group.modules.forEach((m, i) => tiles.set(m.name, inner[i]));
-  });
-  return { tiles, labels };
+    .filter((g) => g.modules.length)
+    .map((g) => ({ ...g, weights: g.modules.map((m) => weight(m.usedIn.length)) }));
+  const sizes = groups.map((g) => g.weights.reduce((sum, v) => sum + v, 0));
+  const phone = w < 560;
+  const padding = phone ? 12 : 20;
+  /** 1 when a name would be cut off, a little when it only fits with a split word */
+  const flaw = (name: string, box: Box) => {
+    const room = (box.w - GAP - padding) / (MIN_FONT * 0.6);
+    const lines = name.length > room ? 2 : 1;
+    if (room < longestPiece.get(name)! || box.h - GAP - padding < lines * MIN_FONT * 1.1) return 1;
+    return room < longestWord.get(name)! ? 0.01 : 0;
+  };
+
+  const build = (outer: Box[]) => {
+    const layout: Layout = { tiles: new Map(), labels: new Map() };
+    let flaws = 0;
+    groups.forEach((group, g) => {
+      const box = outer[g];
+      layout.labels.set(group.name, box);
+      if (box.w - GAP < group.name.length * 7.3) flaws++;
+      const room = { x: box.x, y: box.y + LABEL, w: box.w, h: Math.max(0, box.h - LABEL) };
+      const best = fewestFlaws(SHAPES, (k) => {
+        const inner = wideTreemap(group.weights, room, k);
+        return { value: inner, flaws: group.modules.reduce((sum, m, i) => sum + flaw(m.name, inner[i]), 0) };
+      });
+      flaws += best.flaws;
+      group.modules.forEach((m, i) => layout.tiles.set(m.name, best.value[i]));
+    });
+    return { value: layout, flaws };
+  };
+
+  if (phone) return build(stack(sizes, w, h)).value;
+  return fewestFlaws(SHAPES, (k) => build(wideTreemap(sizes, { x: 0, y: 0, w, h }, k))).value;
+}
+
+/** Tries each shape and keeps the one where the names fit best. The first one wins a tie */
+function fewestFlaws<T>(shapes: number[], attempt: (k: number) => { value: T; flaws: number }) {
+  let best = attempt(shapes[0]);
+  for (const k of shapes.slice(1)) {
+    if (!best.flaws) break;
+    const next = attempt(k);
+    if (next.flaws < best.flaws) best = next;
+  }
+  return best;
 }
 
 const everything = new Set(skillModules.map((m) => m.name));
@@ -148,7 +190,7 @@ function Skills({ projectTitles }: { projectTitles: string[] }) {
           ))}
         </div>
 
-        <div ref={boxRef} onPointerLeave={() => setFocus(null)} className={`relative h-[1080px] overflow-hidden sm:h-[620px] ${falling ? 'tree-shaking' : ''}`}>
+        <div ref={boxRef} onPointerLeave={() => setFocus(null)} className={`relative h-[1200px] overflow-hidden sm:h-[700px] lg:h-[620px] ${falling ? 'tree-shaking' : ''}`}>
           {categories.map((name) => {
             const box = layout.labels.get(name);
             return (
@@ -166,8 +208,8 @@ function Skills({ projectTitles }: { projectTitles: string[] }) {
             const gone = !wanted.has(m.name);
             const w = Math.max(0, box.w - GAP);
             const h = Math.max(0, box.h - GAP);
-            const word = Math.max(...m.name.split(/[\s/]+/).map((s) => s.length));
-            const font = Math.max(10, Math.min(34, Math.sqrt(w * h) / 6.2, (w - 22) / (word * 0.62)));
+            const fits = (w - 22) / (longestWord.get(m.name)! * 0.62);
+            const font = Math.max(MIN_FONT, Math.min(34, Math.sqrt(w * h) / 6.2, fits));
             const spin = ((i * 37) % 50) - 25;
             return (
               <button
@@ -194,7 +236,7 @@ function Skills({ projectTitles }: { projectTitles: string[] }) {
                     : 'transform 620ms cubic-bezier(0.2, 0.9, 0.2, 1), width 620ms cubic-bezier(0.2, 0.9, 0.2, 1), height 620ms cubic-bezier(0.2, 0.9, 0.2, 1), background-color 160ms, color 160ms',
                 }}
               >
-                <span style={{ fontSize: font }}>{breakable(m.name)}</span>
+                <span style={{ fontSize: font }}>{fits < MIN_FONT ? breakable(m.name) : m.name}</span>
                 {h > 74 && w > 60 && <span className="font-mono text-xs font-normal opacity-80">×{m.usedIn.length}</span>}
               </button>
             );
