@@ -322,7 +322,7 @@ export const Cause = ({ name, story }) => (
       '15 floors in 5 regions, each ending with a boss',
       '6 heroes with their own skills, two of them to unlock',
       '92 items, 32 spells and 33 perks',
-      'Online rooms for up to 4 friends, with a code like EMBER-4827',
+      'Online rooms for up to 4 players, with a code like EMBER-4827',
       'Play on the same Wi-Fi without internet, or practice with bots',
       'Chat, quick signs, marks on monsters, and trading between friends',
       'Voice chat: hold V to talk, and the distance decides how loud you are',
