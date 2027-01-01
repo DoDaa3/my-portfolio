@@ -45,7 +45,7 @@ const USED_IN: Record<string, string[]> = {
   GitHub: ['Liftlisted', 'FlowBoard', 'Ummaty', 'Emberdeep', 'AI Content Studio', THIS_SITE],
   Vercel: ['FlowBoard', 'Hey Tajine', 'Ummaty', 'AI Content Studio', THIS_SITE],
   Cloudflare: ['Liftlisted', 'Ummaty'],
-  'Cloudflare Workers': ['Liftlisted'],
+  'Cloudflare Workers': ['Liftlisted', 'Emberdeep'],
   Turnstile: ['Liftlisted'],
   OpenNext: ['Liftlisted'],
   'EmDash CMS': ['Ummaty'],
